@@ -16,7 +16,10 @@
 # it is turned on here, narrowly, gated on `cfg.greeting.command != ""` itself rather than on
 # `cfg.<shell>.enable` alone -- a host that merely wants the shell BINARIES (nixsh's original,
 # unconditional NixOS behaviour, still true for every mkHost/mkNixnas consumer that has not
-# opted into a greeting) sees no change at all.
+# opted into a greeting) sees no change at all. The tool catalogue below (`nixsh.tools.*`) is the
+# identical narrow stance applied to a second surface: it installs the selected tools' BINARIES,
+# nothing about their shell hooks or config files -- see modules/tools.nix's own `shellHooks`
+# option doc for why that half stays home-manager's job on every backend, this one included.
 #
 # THE GREETING'S OWN BINARY IS NOT THIS BACKEND'S JOB, unlike the shells' binaries above: `nixsh`
 # has no opinion on what `greeting.command` names (see modules/nixsh.nix's own header on that
@@ -24,19 +27,67 @@
 # who sets `nixsh.greeting.command = "fastfetch";` on this backend still has to add
 # `pkgs.fastfetch` to their own `environment.systemPackages`, exactly as they already do for
 # `nixsh.terminal` (a declaration, not an installer -- same stance, stated there in full).
+#
+# TOOLS force-evaluate every nixpkgs attribute rather than trusting `hasAttrByPath` alone -- the
+# exact fix nixmedia's own modules/nixos.nix backend carries, forced by the same class of bug:
+# `hasAttrByPath` only proves the ATTRIBUTE exists, not that it is a usable package. nixpkgs
+# converts a renamed package to `<oldName> = throw "renamed to ...";`, which keeps the key present
+# and only breaks when the value is actually forced -- exactly what building
+# `environment.systemPackages` does. `tryEval` turns that from a hard failure of the WHOLE system
+# evaluation into a skip + a warning: lib/tools.nix is a data table, edited far less carefully
+# than code, and a single stale mapping in it should not be able to take a host down.
 { config, lib, pkgs, ... }:
 let
   cfg = config.nixsh;
   catalogue = import ../lib/shells.nix { };
   enabled = lib.filter (s: cfg.${s}.enable) (lib.attrNames catalogue);
   greetingOn = cfg.greeting.command != "";
+
+  # Filter `tools.selected` directly -- NOT `tools.nixosPackages` or `tools.archPackages` -- for
+  # the same reason nixmedia's own nixos.nix backend does: neither of those two lists is the
+  # platform-neutral "what did this host actually ask for" (archPackages is deliberately Arch's
+  # own pacman/AUR split, e.g. timg is withheld from it because it needs an AUR helper on Arch;
+  # that distinction means nothing on NixOS, which has no AUR at all).
+  #
+  # `resolveTool` is the one place `nixpkgsOverride` (lib/tools.nix's own header documents the
+  # field) actually gets called: an entry that carries one installs THAT derivation instead of the
+  # bare `pkgs.<nixpkgs>` lookup -- visidata, today, trimmed of nixpkgs' own 37 propagated optional
+  # inputs (see that entry's own note) -- but ONLY when this host has opted in via `nixsh.tools.lean
+  # = true;` (see that option's own doc in modules/tools.nix). Default is `lean = false`, so by
+  # default this is exactly the original plain lookup for every entry, visidata included: a host
+  # that sets nothing keeps the full build it has always had. A host with `lean = false` never even
+  # reaches `t ? nixpkgsOverride` -- the `&&` short-circuits -- so an entry can carry the field
+  # without it doing anything until the host asks for it.
+  resolveTool = t:
+    if cfg.tools.lean && (t ? nixpkgsOverride)
+    then t.nixpkgsOverride pkgs
+    else lib.getAttrFromPath (lib.splitString "." t.nixpkgs) pkgs;
+
+  toolsNamed = lib.filter (t: t.nixpkgs != null) cfg.tools.selected;
+  toolsEvaluated = map
+    (t: {
+      inherit t;
+      try = builtins.tryEval (builtins.seq (resolveTool t) true);
+    })
+    toolsNamed;
+  toolsInstallable = map (r: r.t) (lib.filter (r: r.try.success) toolsEvaluated);
+  toolsStaleMappings = map
+    (r: "nixsh: nixpkgs attribute \"${r.t.nixpkgs}\" (catalogue arch name \"${r.t.arch}\") no longer resolves -- lib/tools.nix's mapping is stale, most likely a nixpkgs rename")
+    (lib.filter (r: !r.try.success) toolsEvaluated);
 in
 {
-  imports = [ ./nixsh.nix ];
+  imports = [ ./nixsh.nix ./tools.nix ];
   config = lib.mkMerge [
     {
-      environment.systemPackages = map (s: pkgs.${catalogue.${s}.nixpkgs}) enabled;
+      environment.systemPackages =
+        (map (s: pkgs.${catalogue.${s}.nixpkgs}) enabled)
+        ++ (lib.unique (map resolveTool toolsInstallable));
       environment.shells = map (s: pkgs.${catalogue.${s}.nixpkgs}) enabled;
+
+      warnings =
+        lib.optional (cfg.tools.unavailableOnNixos != [ ])
+          "nixsh: not installed on NixOS via this catalogue: ${lib.concatStringsSep ", " cfg.tools.unavailableOnNixos} (nixpkgs = null in lib/tools.nix -- either no nixpkgs equivalent exists, or the entry deliberately excludes one; see that entry's own note)"
+        ++ toolsStaleMappings;
     }
 
     # `/etc/xdg/<path>`, mirroring `~/.config/<path>` on the home-manager backend -- see

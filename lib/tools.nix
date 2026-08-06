@@ -84,6 +84,7 @@
     fd = { arch = "fd"; nixpkgs = "fd"; note = "find replacement -- sane defaults, respects .gitignore."; };
     ripgrep = { arch = "ripgrep"; nixpkgs = "ripgrep"; note = "grep replacement -- what fzf/helix/yazi's own file search shells out to."; };
     fzf = { arch = "fzf"; nixpkgs = "fzf"; note = "fuzzy finder -- a library other tools embed (zoxide's interactive mode, shell history search) as much as a standalone command."; };
+    repgrep = { arch = "repgrep"; nixpkgs = "repgrep"; note = "interactive ripgrep-based search-and-replace for a reviewed replacement workflow."; };
     zoxide = { arch = "zoxide"; nixpkgs = "zoxide"; note = "cd replacement that ranks directories by frecency (frequency + recency); needs a shell hook to work at all, see `integrate` below for the shape that pattern takes when a tool NEEDS one -- zoxide's own hook is simple enough (`zoxide init <shell>`) it is left as a plain `interactiveInit` line for a consumer to write rather than a second generated mechanism for one more tool."; };
     delta = {
       arch = "git-delta";
@@ -161,6 +162,9 @@
   # ── Editors and multiplexers ────────────────────────────────────────────────────────────────
   edit = {
     helix = { arch = "helix"; nixpkgs = "helix"; note = "modal editor with LSP/tree-sitter built in, no plugin step required."; };
+    neovim = { arch = "neovim"; nixpkgs = "neovim"; note = "terminal-first Vim successor with an extensible Lua configuration surface."; };
+    nano = { arch = "nano"; nixpkgs = "nano"; note = "small terminal editor, retained as the dependable low-friction edit path."; };
+    nano-syntax-highlighting = { arch = "nano-syntax-highlighting"; nixpkgs = "nano-syntax-highlighting"; note = "community syntax definitions for Nano; depends on Nano and extends its highlighting coverage."; };
     zellij = { arch = "zellij"; nixpkgs = "zellij"; note = "terminal multiplexer with a discoverable default keybinding layer (on-screen hints) -- tmux's own opposite design choice."; };
     tmux = { arch = "tmux"; nixpkgs = "tmux"; note = "terminal multiplexer -- the older, script/plugin-ecosystem-heavy alternative to zellij; catalogued as a genuine second choice, not superseded by it."; };
   };
@@ -169,6 +173,8 @@
   git = {
     lazygit = { arch = "lazygit"; nixpkgs = "lazygit"; note = "full git TUI -- stage, commit, branch, rebase, stash, all from panels."; };
     gitui = { arch = "gitui"; nixpkgs = "gitui"; note = "faster-starting, narrower-scope git TUI than lazygit -- staging/committing/diffing, not every git subcommand's own workflow."; };
+    github-cli = { arch = "github-cli"; nixpkgs = "gh"; note = "GitHub's terminal client for repositories, pull requests, issues, releases and API calls."; };
+    gh-dash = { arch = "gh-dash"; aur = true; nixpkgs = "gh-dash"; note = "interactive GitHub pull-request and issue dashboard; uses the GitHub CLI for authentication and API access."; };
   };
 
   # ── System / process / resource monitors ───────────────────────────────────────────────────

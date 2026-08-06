@@ -20,8 +20,8 @@ let
     core = [ "bat" "eza" "fd" "ripgrep" "fzf" "zoxide" "delta" "dust" "duf" "hexyl" "tokei" "tealdeer" "bc" "pigz" ];
     integrate = [ "starship" "atuin" "direnv" ];
     nav = [ "yazi" "broot" "superfile" "ncdu" ];
-    edit = [ "helix" "zellij" "tmux" ];
-    git = [ "lazygit" "gitui" ];
+    edit = [ "helix" "neovim" "nano" "nano-syntax-highlighting" "zellij" "tmux" ];
+    git = [ "lazygit" "gitui" "github-cli" "gh-dash" ];
     system = [ "btop" "bottom" "nvtop" "s-tui" "isd" "lazydocker" ];
     network = [ "bandwhich" "trippy" "gping" "sniffnet" "termscp" "curl" "wget" ];
     data = [ "jq" "yq" "jless" "visidata" "rainfrog" ];
@@ -45,11 +45,25 @@ let
       let h = (evalWith { }).shellHooks; in
       h.fish == "" && h.bash == "" && h.zsh == "";
 
-    "every group contributes to \`selected\` (14+3+4+3+2+6+7+5+6+3+2+7 = 62)" =
-      lib.length full.selected == 62;
+    "every group contributes to \`selected\` (14+3+4+6+4+6+7+5+6+3+2+7 = 67)" =
+      lib.length full.selected == 67;
 
-    "timg is the sole AUR entry across the whole catalogue" =
-      full.aurPackages == [ "timg" ];
+    "AUR entries stay isolated from the pacman transaction" =
+      lib.sort (a: b: a < b) full.aurPackages == [ "gh-dash" "timg" ];
+
+    "GitHub tools resolve to their intended platform names" =
+      has full.archPackages "github-cli"
+      && has full.aurPackages "gh-dash"
+      && has full.nixosPackages "gh"
+      && has full.nixosPackages "gh-dash";
+
+    "terminal editors resolve to their intended platform names" =
+      has full.archPackages "neovim"
+      && has full.archPackages "nano"
+      && has full.archPackages "nano-syntax-highlighting"
+      && has full.nixosPackages "neovim"
+      && has full.nixosPackages "nano"
+      && has full.nixosPackages "nano-syntax-highlighting";
 
     "delta resolves to the pacman name git-delta, not the bare (wrong) name" =
       has full.archPackages "git-delta" && !(has full.archPackages "delta");

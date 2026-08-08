@@ -237,6 +237,34 @@
         never offers a host both names to select at once.
       '';
     };
+    micro = {
+      arch = "micro";
+      nixpkgs = "micro";
+      note = ''
+        Terminal editor with ORDINARY desktop keybindings -- ctrl-s saves, ctrl-q quits, ctrl-c/v
+        copy and paste, and there is no mode to be in the wrong one of. That is a different
+        proposition from everything else in this group, not a weaker version of it: neovim and
+        helix are modal and configured, nano is the dependable floor with its own idiosyncratic
+        control keys, and micro is the one an operator can hand to something -- or someone --
+        expecting a text box to behave like a text box. `$EDITOR` for a commit message and a
+        five-second config fix are the cases it wins.
+
+        BOTH NAMES ARE PLAIN `micro`, which is exactly the shape this file's own header warns about
+        (a name that resolves on both platforms while pointing at two different projects), so it
+        was cross-checked rather than assumed: pacman's `URL` is https://micro-editor.github.io/
+        and nixpkgs' `meta.homepage` is https://micro-editor.github.io -- the same project, and the
+        nixpkgs attribute force-evaluates to a real `micro-2.0.15` derivation rather than a
+        rename-to-throw. Arch's copy is in `extra` upstream (verified against archlinux.org's own
+        package API, not only against a CachyOS mirror, which rebuilds the same package as
+        `cachyos-extra-v3/micro` and would prove nothing about a plain Arch host), and the AUR RPC
+        returns nothing for the name -- so `aur` stays false.
+
+        ITS COLORSCHEMES AND SYNTAX FILES ARE A SEPARATE QUESTION from installing it, and one this
+        repo now answers elsewhere: micro has no include mechanism and a single settings.json, so a
+        distro that ships a curated set of them is layered underneath a host's own settings through
+        `nixsh.underlay` (modules/nixsh.nix) rather than by anything in this catalogue entry.
+      '';
+    };
     zellij = { arch = "zellij"; nixpkgs = "zellij"; note = "terminal multiplexer with a discoverable default keybinding layer (on-screen hints) -- tmux's own opposite design choice."; };
     tmux = { arch = "tmux"; nixpkgs = "tmux"; note = "terminal multiplexer -- the older, script/plugin-ecosystem-heavy alternative to zellij; catalogued as a genuine second choice, not superseded by it."; };
   };
@@ -273,6 +301,51 @@
         Ships several binaries under the one package: `hwinfo` itself is the one reached for; also
         `check_hd`/`convert_hd` (hardware-database maintenance), `getsysinfo` (a plain-text system
         summary) and `mk_isdnhwdb`.
+      '';
+    };
+    wev = {
+      arch = "wev";
+      nixpkgs = "wev";
+      note = ''
+        Wayland event viewer -- `xev` for Wayland. Prints what a session actually DELIVERS:
+        keycodes and the keysyms libxkbcommon resolves them to, the modifier mask that was live at
+        the moment of the press, pointer motion and button codes, and the surface events a client
+        receives (enter, leave, scale, output change). It answers the question no configuration
+        file can -- a keybind does not fire, and this says whether the compositor sent that key at
+        all, sent a different keysym, or sent it with a modifier nobody expected.
+
+        WHY IT IS IN THIS CATALOGUE, since it does open a Wayland window and this file's own
+        admission test turns on exactly that. The test asks whether a tool has a DISPLAY MODE -- a
+        way of SHOWING its results -- and whether that is its default. wev has none. Everything it
+        produces is a line of text on stdout, always, with no other mode to switch to; the window
+        it creates is its INPUT endpoint, the surface the events have to arrive on, and nothing is
+        rendered in it worth looking at. That is `xev`'s shape, which nobody files as a graphical
+        application either, and it is the OPPOSITE shape from the mpv exception in this file's
+        header: mpv's window is its output, and mpv is catalogued here DESPITE the rule. This entry
+        is here BECAUSE of it.
+
+        IT STILL NEEDS A RUNNING SESSION TO SAY ANYTHING, which is a runtime precondition and not a
+        placement argument. On a host with no compositor it exits immediately on the connection,
+        exactly as `dig` is silent without a resolver and `nmap` without a network. Every tool in
+        this group is a diagnostic, and a diagnostic being useless where the thing it diagnoses is
+        absent has never meant it belongs somewhere else.
+
+        FILED UNDER `system`, BESIDE `lsof` AND `hwinfo`, on that group's own axis rather than by
+        subject. Each member answers a different question about the live machine -- what is running
+        (btop/bottom/s-tui/isd/lazydocker), what a process is HOLDING (lsof), what hardware EXISTS
+        (hwinfo) -- and this one answers what the input stack is EMITTING, which sits between the
+        last two: hwinfo says the keyboard is there, wev says what pressing it actually sends.
+        Nothing in `misc` is an inspector; this is.
+
+        THE SAME WORD THREE TIMES OVER -- pacman package, nixpkgs attribute and the single binary
+        are all `wev`, which is rare enough in this file to be worth stating. Verified 2026-08-08
+        the way this file's header requires: `pacman -Si wev` resolves on a live CachyOS host
+        (`cachyos-extra-v3`, a rebuild of the Arch repo rather than a derivative-only package),
+        archlinux.org's package search returns one result in `extra`, the AUR RPC returns zero, and
+        the nixpkgs attribute was FORCED to a `.drvPath` rather than merely looked up. Both
+        platforms carry 1.1.0, both homepages resolve to git.sr.ht/~sircmpwn/wev, and the realized
+        store path's `bin/` holds exactly `wev` -- matching the Arch package's own file list, so
+        there is no command-surface divergence of the kind this file's header warns about.
       '';
     };
   };
@@ -325,6 +398,32 @@
       arch = "wget";
       nixpkgs = "wget";
       note = "the other fundamental fetch tool alongside curl. It names ordinary Arch and nixpkgs packages, so a selection declares the same capability on every supported plane.";
+    };
+    rsync = {
+      arch = "rsync";
+      nixpkgs = "rsync";
+      note = ''
+        delta-transfer file copier and synchroniser -- compares source and destination and moves
+        only the differing blocks, over ssh or its own daemon protocol.
+
+        FILED IN THIS GROUP RATHER THAN `core`, even though it copies local files perfectly well,
+        for the same reason curl/wget/termscp sit here beside the packet-capture and
+        path-diagnostic tools: what distinguishes rsync from `cp` is a REMOTE transport and the
+        delta algorithm that exists to make one cheap. A purely local copy is what `cp` is for; the
+        moment a colon appears in the path this is the tool, and that is a network capability.
+        (This group's own header calls itself "network diagnostics"; the transfer clients already
+        outnumber the diagnostics in it, which is the honest state of the shelf rather than a
+        drift to correct here.)
+
+        NO DISPLAY MODE AT ALL, so it clears this catalogue's admission test outright -- no
+        argument needed about defaults, unlike the mpv exception the header documents.
+
+        Verified (2026-08-08): `pacman -Si rsync` resolves in an official repository (`extra`
+        upstream, served as a `cachyos-extra-v3` rebuild on a v3 host -- a rebuild of the Arch
+        repo, not a derivative-only package), archlinux.org's package search confirms one result
+        in `extra`, and the AUR RPC returns zero. So `aur` stays unset, which is the direction
+        that cannot abort a pacman transaction. `nixpkgs.rsync` forces to a real derivation.
+      '';
     };
   };
 

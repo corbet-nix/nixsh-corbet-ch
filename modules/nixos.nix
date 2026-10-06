@@ -37,7 +37,12 @@
 # `environment.systemPackages` does. `tryEval` turns that from a hard failure of the WHOLE system
 # evaluation into a skip + a warning: lib/tools.nix is a data table, edited far less carefully
 # than code, and a single stale mapping in it should not be able to take a host down.
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.nixsh;
   catalogue = import ../lib/shells.nix { };
@@ -62,17 +67,23 @@ let
   # that sets nothing keeps the full build it has always had. A host with `lean = false` never even
   # reaches `t ? nixpkgsOverride` -- the `&&` short-circuits -- so an entry can carry the field
   # without it doing anything until the host asks for it.
-  resolveTool = t:
-    if t ? package
-    then t.package pkgs
-    else if cfg.tools.lean && (t ? nixpkgsOverride)
-    then t.nixpkgsOverride pkgs
-    else lib.getAttrFromPath (lib.splitString "." t.nixpkgs) pkgs;
+  resolveTool =
+    t:
+    if t ? package then
+      t.package pkgs
+    else if cfg.tools.lean && (t ? nixpkgsOverride) then
+      t.nixpkgsOverride pkgs
+    else
+      lib.getAttrFromPath (lib.splitString "." t.nixpkgs) pkgs;
 
-  toolLabel = t:
-    if t.nixpkgs != null then t.nixpkgs
-    else if t.arch != null then t.arch
-    else "custom package";
+  toolLabel =
+    t:
+    if t.nixpkgs != null then
+      t.nixpkgs
+    else if t.arch != null then
+      t.arch
+    else
+      "custom package";
 
   # `nixpkgsDesktop`: give the tool the menu entry it is supposed to have on this plane -- see
   # lib/tools.nix's own header for the two defects this exists for (nixpkgs shipping none where
@@ -87,42 +98,48 @@ let
   # `meta` is carried across explicitly. symlinkJoin does not inherit it, and dropping it would
   # take `meta.mainProgram` with it -- which other modules in this family read to find a package's
   # binary, so losing it breaks consumers a long way from here for no visible reason.
-  withDesktop = t: pkg:
-    if !(t ? nixpkgsDesktop) then pkg else
-    let
-      d = t.nixpkgsDesktop;
-      text = lib.concatStringsSep "\n"
-        ([ "[Desktop Entry]" ] ++ lib.mapAttrsToList (k: v: "${k}=${v}") d.entry);
-      file = pkgs.writeText d.file "${text}\n";
-    in
-    pkgs.symlinkJoin {
-      name = "${lib.getName pkg}-${lib.getVersion pkg}-desktop";
-      paths = [ pkg ];
-      # `rm -f` first: when the package already ships the entry, $out holds a SYMLINK to the
-      # original file, and writing through it would attempt to modify a read-only store path.
-      # When it ships none, this is a no-op and the directory may not exist yet.
-      postBuild = ''
-        mkdir -p $out/share/applications
-        rm -f $out/share/applications/${d.file}
-        cp ${file} $out/share/applications/${d.file}
-      '';
-      inherit (pkg) meta;
-    };
+  withDesktop =
+    t: pkg:
+    if !(t ? nixpkgsDesktop) then
+      pkg
+    else
+      let
+        d = t.nixpkgsDesktop;
+        text = lib.concatStringsSep "\n" (
+          [ "[Desktop Entry]" ] ++ lib.mapAttrsToList (k: v: "${k}=${v}") d.entry
+        );
+        file = pkgs.writeText d.file "${text}\n";
+      in
+      pkgs.symlinkJoin {
+        name = "${lib.getName pkg}-${lib.getVersion pkg}-desktop";
+        paths = [ pkg ];
+        # `rm -f` first: when the package already ships the entry, $out holds a SYMLINK to the
+        # original file, and writing through it would attempt to modify a read-only store path.
+        # When it ships none, this is a no-op and the directory may not exist yet.
+        postBuild = ''
+          mkdir -p $out/share/applications
+          rm -f $out/share/applications/${d.file}
+          cp ${file} $out/share/applications/${d.file}
+        '';
+        inherit (pkg) meta;
+      };
 
   toolsNamed = lib.filter (t: t.nixpkgs != null || t ? package) cfg.tools.selected;
-  toolsEvaluated = map
-    (t: {
-      inherit t;
-      try = builtins.tryEval (builtins.seq (resolveTool t) true);
-    })
-    toolsNamed;
+  toolsEvaluated = map (t: {
+    inherit t;
+    try = builtins.tryEval (builtins.seq (resolveTool t) true);
+  }) toolsNamed;
   toolsInstallable = map (r: r.t) (lib.filter (r: r.try.success) toolsEvaluated);
-  toolsStaleMappings = map
-    (r: "nixsh: package resolver \"${toolLabel r.t}\" no longer resolves -- inspect lib/tools.nix and its package source")
-    (lib.filter (r: !r.try.success) toolsEvaluated);
+  toolsStaleMappings = map (
+    r:
+    "nixsh: package resolver \"${toolLabel r.t}\" no longer resolves -- inspect lib/tools.nix and its package source"
+  ) (lib.filter (r: !r.try.success) toolsEvaluated);
 in
 {
-  imports = [ ./nixsh.nix ./tools.nix ];
+  imports = [
+    ./nixsh.nix
+    ./tools.nix
+  ];
   config = lib.mkMerge [
     {
       environment.systemPackages =
@@ -141,8 +158,9 @@ in
         # punish a correct declaration for being read by a backend that has nothing to do. What is
         # NOT acceptable is silence -- an option that looks live in the source and renders nothing
         # is exactly the class of bug this repo's other assertions exist for -- so it says so.
-        ++ lib.optional (cfg.underlay != { })
-          "nixsh: nixsh.underlay is declared (${lib.concatStringsSep ", " (lib.attrNames cfg.underlay)}) but this is the NixOS backend, which does not render it. The underlay is written by the home-manager backend (modules/home.nix), which owns shell rc files and paths under a real $HOME; on NixOS the distro IS nix, so there is no vendor base layer for it to sit under. Declare it in a home-manager tree, or drop it here.";
+        ++
+          lib.optional (cfg.underlay != { })
+            "nixsh: nixsh.underlay is declared (${lib.concatStringsSep ", " (lib.attrNames cfg.underlay)}) but this is the NixOS backend, which does not render it. The underlay is written by the home-manager backend (modules/home.nix), which owns shell rc files and paths under a real $HOME; on NixOS the distro IS nix, so there is no vendor base layer for it to sit under. Declare it in a home-manager tree, or drop it here.";
     }
 
     # `/etc/xdg/<path>`, mirroring `~/.config/<path>` on the home-manager backend -- see
@@ -211,10 +229,12 @@ in
     # the box, including ones no consumer of this module knows about, which is exactly the surprise
     # the empty `loginShellUsers` default exists to prevent.
     (lib.mkIf (cfg.loginShell != null && cfg.loginShellUsers != [ ]) {
-      assertions = [{
-        assertion = cfg.${cfg.loginShell}.enable;
-        message = "nixsh.loginShellUsers is set (${lib.concatStringsSep ", " cfg.loginShellUsers}) with nixsh.loginShell = \"${cfg.loginShell}\", but nixsh.${cfg.loginShell}.enable is false. This backend installs only the shells it enables, so /etc/passwd would point at a binary the system never puts on disk and every listed user would lose ssh AND physical-console login -- the exact lockout knowledge/hosts/server/systemd-ordering-cycle-lockout.md records. Set nixsh.${cfg.loginShell}.enable = true, or clear nixsh.loginShellUsers.";
-      }];
+      assertions = [
+        {
+          assertion = cfg.${cfg.loginShell}.enable;
+          message = "nixsh.loginShellUsers is set (${lib.concatStringsSep ", " cfg.loginShellUsers}) with nixsh.loginShell = \"${cfg.loginShell}\", but nixsh.${cfg.loginShell}.enable is false. This backend installs only the shells it enables, so /etc/passwd would point at a binary the system never puts on disk and every listed user would lose ssh AND physical-console login -- the exact lockout knowledge/hosts/server/systemd-ordering-cycle-lockout.md records. Set nixsh.${cfg.loginShell}.enable = true, or clear nixsh.loginShellUsers.";
+        }
+      ];
 
       users.users = lib.genAttrs cfg.loginShellUsers (_: {
         shell = lib.mkOverride 500 pkgs.${catalogue.${cfg.loginShell}.nixpkgs};

@@ -17,11 +17,19 @@
 # NOT what fish's own documentation implies, and it changed this design).
 #
 # Deliberately pkgs-FREE beyond `pkgs.emptyFile` for the derivation shell, exactly like its sibling.
-{ pkgs, lib ? pkgs.lib }:
+{
+  pkgs,
+  lib ? pkgs.lib,
+}:
 let
-  evalNixsh = module: (lib.evalModules {
-    modules = [ ../modules/nixsh.nix module ];
-  }).config.nixsh;
+  evalNixsh =
+    module:
+    (lib.evalModules {
+      modules = [
+        ../modules/nixsh.nix
+        module
+      ];
+    }).config.nixsh;
 
   empty = evalNixsh { };
 
@@ -41,15 +49,17 @@ let
   # that would recurse infinitely if the preset were ever nested under `underlay` -- so this
   # fixture is also a standing regression test for that (see `greeting`'s own header comment in
   # modules/nixsh.nix for the time it actually happened).
-  host = evalNixsh ({ config, ... }: {
-    nixsh.fish.enable = true;
-    nixsh.bash.enable = true;
-    nixsh.zsh.enable = true;
-    nixsh.underlay = lib.mkMerge [
-      config.nixsh.underlayPresets.cachyos
-      { fish.before = "function __underlay_check_marker; end"; }
-    ];
-  });
+  host = evalNixsh (
+    { config, ... }: {
+      nixsh.fish.enable = true;
+      nixsh.bash.enable = true;
+      nixsh.zsh.enable = true;
+      nixsh.underlay = lib.mkMerge [
+        config.nixsh.underlayPresets.cachyos
+        { fish.before = "function __underlay_check_marker; end"; }
+      ];
+    }
+  );
 
   # A base whose path needs escaping, and one entry switched off, to prove both are handled.
   awkward = evalNixsh {
@@ -82,7 +92,11 @@ let
     # The preset exists as a VALUE even on a host that never assigns it -- that is what makes
     # `nixsh.underlay = config.nixsh.underlayPresets.cachyos;` writable at all.
     "the CachyOS preset ships three entries and is readable without being assigned" =
-      lib.sort (a: b: a < b) (lib.attrNames empty.underlayPresets.cachyos) == [ "fish" "micro" "zsh" ];
+      lib.sort (a: b: a < b) (lib.attrNames empty.underlayPresets.cachyos) == [
+        "fish"
+        "micro"
+        "zsh"
+      ];
 
     "each shell renders only its OWN base, never another shell's" =
       lib.hasInfix "cachyos-config.fish" host.underlaySources.fish
@@ -109,7 +123,9 @@ let
       && !(lib.hasInfix "/etc/skel" host.underlaySources.zsh);
 
     "the files layer resolves to entries carrying their own key, target and owned names" =
-      let f = host.underlayFiles; in
+      let
+        f = host.underlayFiles;
+      in
       lib.length f == 1
       && (lib.head f).name == "micro"
       && (lib.head f).into == "micro"
@@ -132,8 +148,11 @@ let
       lib.hasInfix "__underlay_check_marker" (lib.head parts);
 
     "every declared entry's package is surfaced for the host's reconciler" =
-      lib.sort (a: b: a < b) host.underlayPackages
-      == [ "cachyos-fish-config" "cachyos-micro-settings" "cachyos-zsh-config" ];
+      lib.sort (a: b: a < b) host.underlayPackages == [
+        "cachyos-fish-config"
+        "cachyos-micro-settings"
+        "cachyos-zsh-config"
+      ];
 
     # A path containing a quote is not hypothetical enough to skip: the rendered line is shell
     # source, and an unescaped one would end the string and execute the remainder.
@@ -147,8 +166,8 @@ let
 
   failed = lib.attrNames (lib.filterAttrs (_: passed: !passed) results);
 in
-if failed == [ ]
-then pkgs.emptyFile
+if failed == [ ] then
+  pkgs.emptyFile
 else
   throw ''
     nixsh: underlay-eval check failed. Failing assertions:

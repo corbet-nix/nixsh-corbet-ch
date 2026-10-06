@@ -24,32 +24,58 @@
 # that file uses `pkgs.runCommandLocal` for its babelfish translation. Composing only
 # modules/nixsh.nix here would evaluate the option surface and none of the rendering -- the first
 # draft of this check did exactly that, and every assertion read `null`.
-{ pkgs, lib ? pkgs.lib }:
+{
+  pkgs,
+  lib ? pkgs.lib,
+}:
 let
   # The home backend needs the option surface AND a stand-in for the home-manager options it
   # writes into. Same shape as a real home-manager tree in the two attributes this touches.
   stubs = { lib, ... }: {
     options = {
-      home = lib.mkOption { type = lib.types.anything; default = { }; };
-      xdg.configFile = lib.mkOption { type = lib.types.attrsOf lib.types.anything; default = { }; };
-      systemd.user = lib.mkOption { type = lib.types.anything; default = { }; };
-      programs = lib.mkOption { type = lib.types.anything; default = { }; };
-      assertions = lib.mkOption { type = lib.types.listOf lib.types.anything; default = [ ]; };
-      warnings = lib.mkOption { type = lib.types.listOf lib.types.str; default = [ ]; };
+      home = lib.mkOption {
+        type = lib.types.anything;
+        default = { };
+      };
+      xdg.configFile = lib.mkOption {
+        type = lib.types.attrsOf lib.types.anything;
+        default = { };
+      };
+      systemd.user = lib.mkOption {
+        type = lib.types.anything;
+        default = { };
+      };
+      programs = lib.mkOption {
+        type = lib.types.anything;
+        default = { };
+      };
+      assertions = lib.mkOption {
+        type = lib.types.listOf lib.types.anything;
+        default = [ ];
+      };
+      warnings = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [ ];
+      };
     };
   };
 
-  evalWith = settings: (lib.evalModules {
-    modules = [
-      stubs
-      ../modules/nixsh.nix
-      ../modules/home.nix
-      { nixsh = settings; }
-    ];
-    specialArgs = { inherit pkgs; };
-  }).config;
+  evalWith =
+    settings:
+    (lib.evalModules {
+      modules = [
+        stubs
+        ../modules/nixsh.nix
+        ../modules/home.nix
+        { nixsh = settings; }
+      ];
+      specialArgs = { inherit pkgs; };
+    }).config;
 
-  paths = [ "/home/u/.local/bin" "/home/u/.nix-profile/bin" ];
+  paths = [
+    "/home/u/.local/bin"
+    "/home/u/.nix-profile/bin"
+  ];
 
   on = evalWith {
     fish.enable = true;
@@ -74,9 +100,7 @@ let
     "the value ends in a LITERAL \${PATH} for environment.d to expand, not one Nix expanded" =
       rendered != null && lib.hasSuffix ":\${PATH}" rendered;
     "...and Nix did not eat it: no builder PATH leaked into the value" =
-      rendered != null
-      && !(lib.hasInfix "/nix/store" rendered)
-      && !(lib.hasInfix ":/usr/bin" rendered);
+      rendered != null && !(lib.hasInfix "/nix/store" rendered) && !(lib.hasInfix ":/usr/bin" rendered);
 
     # ── composition ───────────────────────────────────────────────────────────────────────────
     "every declared directory reaches the value, in declaration order" =
@@ -95,8 +119,8 @@ let
 
   failed = lib.attrNames (lib.filterAttrs (_: passed: !passed) results);
 in
-if failed == [ ]
-then pkgs.emptyFile
+if failed == [ ] then
+  pkgs.emptyFile
 else
   throw ''
     nixsh: systemd-user-path-eval check failed. Failing assertions:

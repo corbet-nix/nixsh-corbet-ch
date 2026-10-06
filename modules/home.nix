@@ -55,7 +55,12 @@
 #           choice made here.
 #   files   Two activation-script steps around home-manager's own file linking. See the `files`
 #           branch below.
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.nixsh;
 
@@ -64,18 +69,30 @@ let
   # or owned rc file below) picks up a selected `nixsh.tools.integrate` tool's init hook without a
   # second edit per branch. See modules/tools.nix's own `shellHooks` option doc for why this
   # backend specifically -- not modules/nixos.nix -- is the one that renders it.
-  body = shell:
+  body =
+    shell:
     let
       rc = cfg.rcFiles.${(import ../lib/shells.nix { }).${shell}.rcPath} or "";
       hook = cfg.tools.shellHooks.${shell} or "";
     in
-    lib.concatStringsSep "\n" (lib.filter (x: x != "") [ rc hook ]);
+    lib.concatStringsSep "\n" (
+      lib.filter (x: x != "") [
+        rc
+        hook
+      ]
+    );
 
   # bash/zsh only: the underlay's source block, then everything nixsh declares. fish deliberately
   # does NOT go through this -- it gets a separate, lower-numbered conf.d file instead, which is
   # strictly better where the tool offers it (see the fish branch below).
-  layered = shell:
-    lib.concatStringsSep "\n" (lib.filter (x: x != "") [ cfg.underlaySources.${shell} (body shell) ]);
+  layered =
+    shell:
+    lib.concatStringsSep "\n" (
+      lib.filter (x: x != "") [
+        cfg.underlaySources.${shell}
+        (body shell)
+      ]
+    );
 
   underlayFiles = cfg.underlayFiles;
 
@@ -179,72 +196,83 @@ let
   # NOTHING IS READ FROM THE BASE AT EVAL TIME here either: these are shell loops over a path
   # string, run on the target machine at switch time. Nix never learns what is in the directory,
   # which is the point -- it does not have to be told again when the distro adds a file.
-  underlayFilesScript = phase: lib.concatMapStringsSep "\n"
-    (u: ''
+  underlayFilesScript =
+    phase:
+    lib.concatMapStringsSep "\n" (u: ''
       # ── nixsh underlay "${u.name}" (${phase}) ──
       _nixsh_base=${lib.escapeShellArg u.path}
       _nixsh_into="''${XDG_CONFIG_HOME:-$HOME/.config}"/${lib.escapeShellArg u.into}
       _nixsh_ours=" ${lib.concatStringsSep " " u.ours} "
 
-      ${if phase == "prune" then ''
-      # Remove links this mechanism created that must not survive into the new generation: a name
-      # the consumer now declares itself, or a child the base no longer has. Identified by where
-      # the link POINTS, never by name -- anything under `into` that is not a symlink into this
-      # entry's own base belongs to somebody else and is left untouched.
-      if [ -d "$_nixsh_into" ]; then
-        find "$_nixsh_into" -mindepth 1 -maxdepth 1 -type l -printf '%f\n' | while IFS= read -r _n; do
-          case "$(readlink -- "$_nixsh_into/$_n")" in
-            "$_nixsh_base"/*) ;;
-            *) continue ;;
-          esac
-          case "$_nixsh_ours" in *" $_n "*) ''${DRY_RUN_CMD:-} rm -f ''${VERBOSE_ARG:-} -- "$_nixsh_into/$_n"; continue ;; esac
-          [ -e "$_nixsh_base/$_n" ] || ''${DRY_RUN_CMD:-} rm -f ''${VERBOSE_ARG:-} -- "$_nixsh_into/$_n"
-        done
-      fi
-      '' else ''
-      # Link every child of the base that is not ours and not already occupied by something we did
-      # not create. The occupancy test is what makes "ours wins" STRUCTURAL rather than merely
-      # declared: a file the consumer writes through xdg.configFile is already there by now (this
-      # step runs after home-manager's own linking), it is not a link into the base, so it is
-      # skipped -- even if `ours` forgot to name it.
-      if [ -d "$_nixsh_base" ] && [ -r "$_nixsh_base" ]; then
-        ''${DRY_RUN_CMD:-} mkdir -p ''${VERBOSE_ARG:-} -- "$_nixsh_into"
-        find "$_nixsh_base" -mindepth 1 -maxdepth 1 -printf '%f\n' | while IFS= read -r _n; do
-          case "$_nixsh_ours" in *" $_n "*) continue ;; esac
-          if [ -e "$_nixsh_into/$_n" ] || [ -L "$_nixsh_into/$_n" ]; then
-            case "$(readlink -- "$_nixsh_into/$_n" 2>/dev/null || true)" in
-              "$_nixsh_base"/*) ;;
-              *) continue ;;
-            esac
-          fi
-          ''${DRY_RUN_CMD:-} ln -sfn ''${VERBOSE_ARG:-} -- "$_nixsh_base/$_n" "$_nixsh_into/$_n"
-        done
-      fi
-      ''}
+      ${
+        if phase == "prune" then
+          ''
+            # Remove links this mechanism created that must not survive into the new generation: a name
+            # the consumer now declares itself, or a child the base no longer has. Identified by where
+            # the link POINTS, never by name -- anything under `into` that is not a symlink into this
+            # entry's own base belongs to somebody else and is left untouched.
+            if [ -d "$_nixsh_into" ]; then
+              find "$_nixsh_into" -mindepth 1 -maxdepth 1 -type l -printf '%f\n' | while IFS= read -r _n; do
+                case "$(readlink -- "$_nixsh_into/$_n")" in
+                  "$_nixsh_base"/*) ;;
+                  *) continue ;;
+                esac
+                case "$_nixsh_ours" in *" $_n "*) ''${DRY_RUN_CMD:-} rm -f ''${VERBOSE_ARG:-} -- "$_nixsh_into/$_n"; continue ;; esac
+                [ -e "$_nixsh_base/$_n" ] || ''${DRY_RUN_CMD:-} rm -f ''${VERBOSE_ARG:-} -- "$_nixsh_into/$_n"
+              done
+            fi
+          ''
+        else
+          ''
+            # Link every child of the base that is not ours and not already occupied by something we did
+            # not create. The occupancy test is what makes "ours wins" STRUCTURAL rather than merely
+            # declared: a file the consumer writes through xdg.configFile is already there by now (this
+            # step runs after home-manager's own linking), it is not a link into the base, so it is
+            # skipped -- even if `ours` forgot to name it.
+            if [ -d "$_nixsh_base" ] && [ -r "$_nixsh_base" ]; then
+              ''${DRY_RUN_CMD:-} mkdir -p ''${VERBOSE_ARG:-} -- "$_nixsh_into"
+              find "$_nixsh_base" -mindepth 1 -maxdepth 1 -printf '%f\n' | while IFS= read -r _n; do
+                case "$_nixsh_ours" in *" $_n "*) continue ;; esac
+                if [ -e "$_nixsh_into/$_n" ] || [ -L "$_nixsh_into/$_n" ]; then
+                  case "$(readlink -- "$_nixsh_into/$_n" 2>/dev/null || true)" in
+                    "$_nixsh_base"/*) ;;
+                    *) continue ;;
+                  esac
+                fi
+                ''${DRY_RUN_CMD:-} ln -sfn ''${VERBOSE_ARG:-} -- "$_nixsh_base/$_n" "$_nixsh_into/$_n"
+              done
+            fi
+          ''
+      }
       unset _nixsh_base _nixsh_into _nixsh_ours
-    '')
-    underlayFiles;
+    '') underlayFiles;
 
   # Cross-field validation. An entry carrying a field its own `layer` never reads is not a
   # harmless extra -- it is content a reader believes is live and that renders to nothing, the
   # exact silent class this backend's `fishProgramsOrphaned` assertion below already exists for.
-  underlayProblems = lib.concatMap
-    (u:
-      let at = "nixsh.underlay.\"${u.name}\""; in
-      lib.optional (!lib.hasPrefix "/" u.path)
-        "${at}.path is \"${u.path}\", which is not absolute. The underlay names a path on the TARGET machine's filesystem, resolved at runtime; a relative path would be resolved against whatever directory a shell or an activation script happened to be in."
-      ++ lib.optional (u.layer == "shell" && u.shell == null)
-        "${at}.layer is \"shell\" but ${at}.shell is null. Name the shell that should source this base."
-      ++ lib.optional (u.layer == "shell" && (u.into != null || u.ours != [ ]))
+  underlayProblems = lib.concatMap (
+    u:
+    let
+      at = "nixsh.underlay.\"${u.name}\"";
+    in
+    lib.optional (!lib.hasPrefix "/" u.path)
+      "${at}.path is \"${u.path}\", which is not absolute. The underlay names a path on the TARGET machine's filesystem, resolved at runtime; a relative path would be resolved against whatever directory a shell or an activation script happened to be in."
+    ++ lib.optional (
+      u.layer == "shell" && u.shell == null
+    ) "${at}.layer is \"shell\" but ${at}.shell is null. Name the shell that should source this base."
+    ++
+      lib.optional (u.layer == "shell" && (u.into != null || u.ours != [ ]))
         "${at}.layer is \"shell\", so ${at}.into/.ours are never read. They belong to the \"files\" layer; leaving them set here reads as configuration and is not."
-      ++ lib.optional (u.layer == "files" && u.into == null)
+    ++
+      lib.optional (u.layer == "files" && u.into == null)
         "${at}.layer is \"files\" but ${at}.into is null. Name the config directory (relative to the XDG config home) the base's children should be linked into."
-      ++ lib.optional (u.layer == "files" && (u.shell != null || u.before != ""))
+    ++
+      lib.optional (u.layer == "files" && (u.shell != null || u.before != ""))
         "${at}.layer is \"files\", so ${at}.shell/.before are never read. They belong to the \"shell\" layer; leaving them set here reads as configuration and is not."
-      ++ lib.optional (u.layer == "shell" && u.shell != null && !cfg.${u.shell}.enable)
+    ++
+      lib.optional (u.layer == "shell" && u.shell != null && !cfg.${u.shell}.enable)
         "${at} declares a base for ${u.shell}, but nixsh.${u.shell}.enable is false, so nixsh writes no rc content for that shell at all and the base would never be sourced."
-    )
-    (lib.mapAttrsToList (n: u: u // { name = n; }) (lib.filterAttrs (_: u: u.enable) cfg.underlay));
+  ) (lib.mapAttrsToList (n: u: u // { name = n; }) (lib.filterAttrs (_: u: u.enable) cfg.underlay));
 
   # THE TRAP: a consumer moves a host onto `nixsh.fish.enable = true`, but leaves earlier
   # `programs.fish.{shellInit,interactiveShellInit,shellAliases,functions}` content in place from
@@ -266,13 +294,18 @@ let
   fishProgramsOrphaned =
     cfg.fish.enable
     && !config.programs.fish.enable
-    && (config.programs.fish.shellInit != ""
-        || config.programs.fish.interactiveShellInit != ""
-        || config.programs.fish.shellAliases != { }
-        || config.programs.fish.functions != { });
+    && (
+      config.programs.fish.shellInit != ""
+      || config.programs.fish.interactiveShellInit != ""
+      || config.programs.fish.shellAliases != { }
+      || config.programs.fish.functions != { }
+    );
 in
 {
-  imports = [ ./nixsh.nix ./tools.nix ];
+  imports = [
+    ./nixsh.nix
+    ./tools.nix
+  ];
 
   config = lib.mkMerge [
     # An ASSERTION, not `lib.warn`: the bash/zsh half of this same class of trap (nixsh's own
@@ -297,7 +330,11 @@ in
             ahead of the system's on PATH -- see this backend's own header for why nixsh itself never does this).
           '';
         }
-      ] ++ map (message: { assertion = false; inherit message; }) underlayProblems;
+      ]
+      ++ map (message: {
+        assertion = false;
+        inherit message;
+      }) underlayProblems;
     }
     # fish: numbered conf.d drop-ins, TWO of them, and the numbering is the whole point.
     #
@@ -369,8 +406,9 @@ in
     # would have rebuilt the original bug in a subtler form, where a name resolves to one file in
     # a terminal and a different file in a service.
     (lib.mkIf (cfg.environment.systemdUserPath && cfg.environment.path != [ ]) {
-      systemd.user.sessionVariables.PATH =
-        lib.concatStringsSep ":" (cfg.environment.path ++ [ "\${PATH}" ]);
+      systemd.user.sessionVariables.PATH = lib.concatStringsSep ":" (
+        cfg.environment.path ++ [ "\${PATH}" ]
+      );
     })
 
     (lib.mkIf (cfg.fish.enable && cfg.underlaySources.fish != "") {
@@ -390,10 +428,12 @@ in
     # The `files` layer. Both steps are declared together or not at all -- pruning without linking
     # would strip a config directory and leave it stripped.
     (lib.mkIf (underlayFiles != [ ]) {
-      home.activation.nixshUnderlayPrune =
-        lib.hm.dag.entryBefore [ "checkLinkTargets" ] (underlayFilesScript "prune");
-      home.activation.nixshUnderlayLink =
-        lib.hm.dag.entryAfter [ "linkGeneration" ] (underlayFilesScript "link");
+      home.activation.nixshUnderlayPrune = lib.hm.dag.entryBefore [ "checkLinkTargets" ] (
+        underlayFilesScript "prune"
+      );
+      home.activation.nixshUnderlayLink = lib.hm.dag.entryAfter [ "linkGeneration" ] (
+        underlayFilesScript "link"
+      );
     })
 
     # The greeting's own config file, if it declared one -- independent of which shells are
@@ -437,28 +477,32 @@ in
     # decision in the one case where the module that owns it is present (a host that wants it there
     # anyway has `targets.genericLinux`, home-manager's own answer for exactly that). On the owned
     # branch there is no such module: nixsh's file is the only one written, so it is this or nothing.
-    (lib.mkIf cfg.bash.enable (lib.mkMerge [
-      (lib.mkIf config.programs.bash.enable { programs.bash.initExtra = layered "bash"; })
-      (lib.mkIf (!config.programs.bash.enable) {
-        home.file.".bashrc".text = ''
-          # Managed by nixsh (home-manager backend). programs.bash.enable is false on this host, so
-          # nixsh owns this file outright rather than appending to home-manager's own.
-          ${hmSessionVarsSource}
-          ${layered "bash"}
-        '';
-      })
-    ]))
+    (lib.mkIf cfg.bash.enable (
+      lib.mkMerge [
+        (lib.mkIf config.programs.bash.enable { programs.bash.initExtra = layered "bash"; })
+        (lib.mkIf (!config.programs.bash.enable) {
+          home.file.".bashrc".text = ''
+            # Managed by nixsh (home-manager backend). programs.bash.enable is false on this host, so
+            # nixsh owns this file outright rather than appending to home-manager's own.
+            ${hmSessionVarsSource}
+            ${layered "bash"}
+          '';
+        })
+      ]
+    ))
 
-    (lib.mkIf cfg.zsh.enable (lib.mkMerge [
-      (lib.mkIf config.programs.zsh.enable { programs.zsh.initExtra = layered "zsh"; })
-      (lib.mkIf (!config.programs.zsh.enable) {
-        home.file.".zshrc".text = ''
-          # Managed by nixsh (home-manager backend). programs.zsh.enable is false on this host, so
-          # nixsh owns this file outright rather than appending to home-manager's own.
-          ${hmSessionVarsSource}
-          ${layered "zsh"}
-        '';
-      })
-    ]))
+    (lib.mkIf cfg.zsh.enable (
+      lib.mkMerge [
+        (lib.mkIf config.programs.zsh.enable { programs.zsh.initExtra = layered "zsh"; })
+        (lib.mkIf (!config.programs.zsh.enable) {
+          home.file.".zshrc".text = ''
+            # Managed by nixsh (home-manager backend). programs.zsh.enable is false on this host, so
+            # nixsh owns this file outright rather than appending to home-manager's own.
+            ${hmSessionVarsSource}
+            ${layered "zsh"}
+          '';
+        })
+      ]
+    ))
   ];
 }

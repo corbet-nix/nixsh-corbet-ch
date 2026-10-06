@@ -10,9 +10,13 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
   };
 
-  outputs = { self, nixpkgs }:
+  outputs =
+    { self, nixpkgs }:
     let
-      forAllSystems = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" ];
+      forAllSystems = nixpkgs.lib.genAttrs [
+        "x86_64-linux"
+        "aarch64-linux"
+      ];
     in
     {
       homeModules.nixsh = ./modules/home.nix;
@@ -36,7 +40,8 @@
       # package sources; termpdf exists in the AUR but not nixpkgs, so this derivation is the NixOS
       # half only. The modules still call these files with the consumer's own `pkgs`; these outputs
       # make each package directly buildable and give checks a first-class target.
-      packages = forAllSystems (system:
+      packages = forAllSystems (
+        system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
           crowCli = pkgs.callPackage ./packages/crow-cli.nix { };
@@ -46,7 +51,8 @@
           crow-cli = crowCli;
           inherit termpdf;
           default = crowCli;
-        });
+        }
+      );
 
       # `nix flake check` does not evaluate `homeModules`/`nixosModules`/`systemManagerModules` on
       # its own -- see nixmedia's own checks/catalogue-eval.nix header for the exact mechanism
@@ -84,6 +90,6 @@
         termpdf = self.packages.${system}.termpdf;
       });
 
-      formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixpkgs-fmt);
+      formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixfmt-rfc-style);
     };
 }

@@ -1,26 +1,32 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-{ nixpkgs, system, pkgs, lib ? pkgs.lib }:
+{
+  nixpkgs,
+  system,
+  pkgs,
+  lib ? pkgs.lib,
+}:
 
 let
-  arch = (lib.evalModules {
-    modules = [
-      {
-        options = {
-          environment.systemPackages = lib.mkOption {
-            type = lib.types.listOf lib.types.package;
-            default = [ ];
+  arch =
+    (lib.evalModules {
+      modules = [
+        {
+          options = {
+            environment.systemPackages = lib.mkOption {
+              type = lib.types.listOf lib.types.package;
+              default = [ ];
+            };
+            warnings = lib.mkOption {
+              type = lib.types.listOf lib.types.str;
+              default = [ ];
+            };
           };
-          warnings = lib.mkOption {
-            type = lib.types.listOf lib.types.str;
-            default = [ ];
-          };
-        };
-      }
-      ../modules/arch.nix
-      { nixsh.tools.misc = [ "crow" ]; }
-    ];
-    specialArgs = { inherit pkgs; };
-  }).config;
+        }
+        ../modules/arch.nix
+        { nixsh.tools.misc = [ "crow" ]; }
+      ];
+      specialArgs = { inherit pkgs; };
+    }).config;
 
   nixos = nixpkgs.lib.nixosSystem {
     inherit system;
@@ -44,8 +50,8 @@ let
   };
   failed = lib.attrNames (lib.filterAttrs (_: passed: !passed) results);
 in
-if failed == [ ]
-then pkgs.emptyFile
+if failed == [ ] then
+  pkgs.emptyFile
 else
   throw ''
     nixsh: crow-cli backend check failed. Failing assertions:

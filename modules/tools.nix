@@ -17,11 +17,13 @@ let
   cat = import ../lib/tools.nix { };
   shells = lib.attrNames (import ../lib/shells.nix { });
 
-  mkGroup = what: table: lib.mkOption {
-    type = lib.types.listOf (lib.types.enum (lib.attrNames table));
-    default = [ ];
-    description = "Which ${what}. Available: ${lib.concatStringsSep ", " (lib.attrNames table)}.";
-  };
+  mkGroup =
+    what: table:
+    lib.mkOption {
+      type = lib.types.listOf (lib.types.enum (lib.attrNames table));
+      default = [ ];
+      description = "Which ${what}. Available: ${lib.concatStringsSep ", " (lib.attrNames table)}.";
+    };
 
   selected = lib.flatten [
     (map (k: cat.core.${k}) cfg.core)
@@ -182,20 +184,24 @@ in
 
   config = {
     nixsh.tools.selected = selected;
-    nixsh.tools.archPackages =
-      lib.unique (map (t: t.arch)
-        (lib.filter (t: t.arch != null && !(t.aur or false)) selected));
-    nixsh.tools.aurPackages =
-      lib.unique (map (t: t.arch)
-        (lib.filter (t: t.arch != null && (t.aur or false)) selected));
-    nixsh.tools.nixosPackages =
-      lib.unique (map (t: t.nixpkgs) (lib.filter (t: t.nixpkgs != null) selected));
-    nixsh.tools.unavailableOnNixos =
-      lib.unique (map (t: t.arch)
-        (lib.filter (t: t.nixpkgs == null && !(t ? package)) selected));
+    nixsh.tools.archPackages = lib.unique (
+      map (t: t.arch) (lib.filter (t: t.arch != null && !(t.aur or false)) selected)
+    );
+    nixsh.tools.aurPackages = lib.unique (
+      map (t: t.arch) (lib.filter (t: t.arch != null && (t.aur or false)) selected)
+    );
+    nixsh.tools.nixosPackages = lib.unique (
+      map (t: t.nixpkgs) (lib.filter (t: t.nixpkgs != null) selected)
+    );
+    nixsh.tools.unavailableOnNixos = lib.unique (
+      map (t: t.arch) (lib.filter (t: t.nixpkgs == null && !(t ? package)) selected)
+    );
 
-    nixsh.tools.shellHooks = lib.genAttrs shells (s:
-      lib.concatStringsSep "\n" (lib.filter (x: x != "")
-        (map (k: (cat.integrate.${k}.shellHook or (_: "")) s) cfg.integrate)));
+    nixsh.tools.shellHooks = lib.genAttrs shells (
+      s:
+      lib.concatStringsSep "\n" (
+        lib.filter (x: x != "") (map (k: (cat.integrate.${k}.shellHook or (_: "")) s) cfg.integrate)
+      )
+    );
   };
 }

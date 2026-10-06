@@ -1,34 +1,34 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-{ lib
-, stdenv
-, fetchFromGitHub
-, makeWrapper
-, bash
-, bc
-, coreutils
-, cups
-, curl
-, djvulibre
-, file
-, findutils
-, gawk
-, ghostscript
-, gnugrep
-, gnused
-, gnutar
-, imagemagick
-, kitty
-, less
-, libsixel
-, libtiff
-, ncurses
-, pdfgrep
-, poppler-utils
-, procps
-, unzip
-, util-linux
-, xdg-utils
-,
+{
+  lib,
+  stdenv,
+  fetchFromGitHub,
+  makeWrapper,
+  bash,
+  bc,
+  coreutils,
+  cups,
+  curl,
+  djvulibre,
+  file,
+  findutils,
+  gawk,
+  ghostscript,
+  gnugrep,
+  gnused,
+  gnutar,
+  imagemagick,
+  kitty,
+  less,
+  libsixel,
+  libtiff,
+  ncurses,
+  pdfgrep,
+  poppler-utils,
+  procps,
+  unzip,
+  util-linux,
+  xdg-utils,
 }:
 
 stdenv.mkDerivation (finalAttrs: {
@@ -71,33 +71,35 @@ stdenv.mkDerivation (finalAttrs: {
   '';
 
   postFixup = ''
-    runtime_path=${lib.makeBinPath [
-      bash
-      bc
-      coreutils
-      cups
-      curl
-      djvulibre
-      file
-      findutils
-      gawk
-      ghostscript
-      gnugrep
-      gnused
-      gnutar
-      imagemagick
-      kitty
-      less
-      libsixel
-      libtiff
-      ncurses
-      pdfgrep
-      poppler-utils
-      procps
-      unzip
-      util-linux
-      xdg-utils
-    ]}:$out/bin
+    runtime_path=${
+      lib.makeBinPath [
+        bash
+        bc
+        coreutils
+        cups
+        curl
+        djvulibre
+        file
+        findutils
+        gawk
+        ghostscript
+        gnugrep
+        gnused
+        gnutar
+        imagemagick
+        kitty
+        less
+        libsixel
+        libtiff
+        ncurses
+        pdfgrep
+        poppler-utils
+        procps
+        unzip
+        util-linux
+        xdg-utils
+      ]
+    }:$out/bin
 
     wrapProgram "$out/bin/termpdf" --prefix PATH : "$runtime_path"
     wrapProgram "$out/bin/tpdfc" --prefix PATH : "$runtime_path"

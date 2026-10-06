@@ -15,17 +15,20 @@
 # for all three shells, home-manager's own shell modules all off. Before modules/home.nix sourced
 # the file itself, `bashrcSourcesSessionVars` and its two siblings were false, and every declared
 # variable on such a host existed nowhere.
-{ nixpkgs ? <nixpkgs>
-, home-manager
-, system ? builtins.currentSystem
+{
+  nixpkgs ? <nixpkgs>,
+  home-manager,
+  system ? builtins.currentSystem,
 }:
 let
   pkgs = import nixpkgs { inherit system; };
   lib = pkgs.lib;
 
-  hm = configuration: (import (home-manager + "/modules") {
-    inherit pkgs lib configuration;
-  }).config;
+  hm =
+    configuration:
+    (import (home-manager + "/modules") {
+      inherit pkgs lib configuration;
+    }).config;
 
   base = {
     home.username = "tester";
@@ -40,7 +43,10 @@ let
 
   # The nixsh posture: config from nixsh, binaries from the system, so no programs.<shell>.enable.
   owned = hm {
-    imports = [ ../modules/home.nix base ];
+    imports = [
+      ../modules/home.nix
+      base
+    ];
     nixsh = {
       bash.enable = true;
       zsh.enable = true;
@@ -51,7 +57,10 @@ let
 
   # The other route, where home-manager's own modules are present and write the login-side files.
   composed = hm {
-    imports = [ ../modules/home.nix base ];
+    imports = [
+      ../modules/home.nix
+      base
+    ];
     programs.bash.enable = true;
     programs.zsh.enable = true;
     nixsh = {
@@ -66,8 +75,7 @@ let
   # context ("is not allowed to refer to a store path"). The context is exactly what makes the same
   # string correct in the rc file -- it is what turns the interpolation into a reference of the
   # generation -- so it is dropped here, in the test, and nowhere near modules/home.nix.
-  sessionVars = builtins.unsafeDiscardStringContext
-    "${owned.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh";
+  sessionVars = builtins.unsafeDiscardStringContext "${owned.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh";
 
   bashrc = owned.home.file.".bashrc".text;
   zshrc = owned.home.file.".zshrc".text;

@@ -11,7 +11,11 @@
 # It also asserts the NEGATIVE case -- a tool with no `nixpkgsDesktop` must come through
 # untouched. Without that, a bug that wrapped every tool in a join would pass every positive
 # assertion here while quietly rebuilding the world.
-{ pkgs, nixpkgs, lib ? pkgs.lib }:
+{
+  pkgs,
+  nixpkgs,
+  lib ? pkgs.lib,
+}:
 let
   sys = nixpkgs.lib.nixosSystem {
     inherit (pkgs) system;
@@ -20,12 +24,19 @@ let
       {
         # Three tools: two that carry the field for its two different reasons (neovim ships a
         # WRONG entry, zellij ships NONE), and one that carries nothing at all.
-        nixsh.tools.edit = [ "neovim" "zellij" "helix" ];
+        nixsh.tools.edit = [
+          "neovim"
+          "zellij"
+          "helix"
+        ];
 
         # The minimum a NixOS evaluation insists on. Nothing here is under test; it exists so
         # `nixosSystem` will evaluate at all.
         boot.loader.grub.enable = false;
-        fileSystems."/" = { device = "/dev/null"; fsType = "ext4"; };
+        fileSystems."/" = {
+          device = "/dev/null";
+          fsType = "ext4";
+        };
         system.stateVersion = "24.05";
       }
     ];
@@ -38,8 +49,9 @@ let
   zellij = named "zellij";
   helix = named "helix";
 in
-assert lib.assertMsg (neovim != null && zellij != null && helix != null)
-  "nixsh: desktop-entry check could not find the tools it selected in environment.systemPackages";
+assert lib.assertMsg (
+  neovim != null && zellij != null && helix != null
+) "nixsh: desktop-entry check could not find the tools it selected in environment.systemPackages";
 
 pkgs.runCommand "nixsh-desktop-entry-check" { } ''
   fail() { echo "nixsh: desktop-entry check FAILED: $1" >&2; exit 1; }

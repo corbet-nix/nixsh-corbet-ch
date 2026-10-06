@@ -125,21 +125,61 @@
 {
   # ── Core CLI: search, list, view -- the everyday reach-fors ────────────────────────────────
   core = {
-    bat = { arch = "bat"; nixpkgs = "bat"; note = "cat with syntax highlighting and git-gutter integration."; };
-    eza = { arch = "eza"; nixpkgs = "eza"; note = "ls replacement -- git status, tree view, icons."; };
-    tree = { arch = "tree"; nixpkgs = "tree"; note = "prints a directory hierarchy as an indented tree. Catalogued alongside `eza --tree` rather than superseded by it: this is the small, universally-present, script-friendly printout (`-J` emits JSON, `-L` bounds the depth), where eza's tree mode is one display option of a larger ls replacement."; };
-    fd = { arch = "fd"; nixpkgs = "fd"; note = "find replacement -- sane defaults, respects .gitignore."; };
-    ripgrep = { arch = "ripgrep"; nixpkgs = "ripgrep"; note = "grep replacement -- what fzf/helix/yazi's own file search shells out to."; };
-    repgrep = { arch = "repgrep"; nixpkgs = "repgrep"; note = "interactive ripgrep-based search-and-replace for a reviewed replacement workflow."; };
-    fzf = { arch = "fzf"; nixpkgs = "fzf"; note = "fuzzy finder -- a library other tools embed (zoxide's interactive mode, shell history search) as much as a standalone command."; };
+    bat = {
+      arch = "bat";
+      nixpkgs = "bat";
+      note = "cat with syntax highlighting and git-gutter integration.";
+    };
+    eza = {
+      arch = "eza";
+      nixpkgs = "eza";
+      note = "ls replacement -- git status, tree view, icons.";
+    };
+    tree = {
+      arch = "tree";
+      nixpkgs = "tree";
+      note = "prints a directory hierarchy as an indented tree. Catalogued alongside `eza --tree` rather than superseded by it: this is the small, universally-present, script-friendly printout (`-J` emits JSON, `-L` bounds the depth), where eza's tree mode is one display option of a larger ls replacement.";
+    };
+    fd = {
+      arch = "fd";
+      nixpkgs = "fd";
+      note = "find replacement -- sane defaults, respects .gitignore.";
+    };
+    ripgrep = {
+      arch = "ripgrep";
+      nixpkgs = "ripgrep";
+      note = "grep replacement -- what fzf/helix/yazi's own file search shells out to.";
+    };
+    repgrep = {
+      arch = "repgrep";
+      nixpkgs = "repgrep";
+      note = "interactive ripgrep-based search-and-replace for a reviewed replacement workflow.";
+    };
+    fzf = {
+      arch = "fzf";
+      nixpkgs = "fzf";
+      note = "fuzzy finder -- a library other tools embed (zoxide's interactive mode, shell history search) as much as a standalone command.";
+    };
     delta = {
       arch = "git-delta";
       nixpkgs = "delta";
       note = "syntax-highlighting pager for git/diff output. Pacman's own package is named `git-delta`, NOT `delta` -- that bare name belongs to an unrelated family on Arch (deltachat-rpc-server, xdelta3). See studies/delta-pacman-name-is-git-delta.md.";
     };
-    dust = { arch = "dust"; nixpkgs = "dust"; note = "du replacement -- a tree of what is actually using disk, sorted, without piping into sort yourself. nixpkgs' own derivation name is `du-dust` (the attribute path stays `dust`)."; };
-    duf = { arch = "duf"; nixpkgs = "duf"; note = "df replacement -- a readable table of mounted filesystems."; };
-    hexyl = { arch = "hexyl"; nixpkgs = "hexyl"; note = "hex viewer with colored byte-class highlighting."; };
+    dust = {
+      arch = "dust";
+      nixpkgs = "dust";
+      note = "du replacement -- a tree of what is actually using disk, sorted, without piping into sort yourself. nixpkgs' own derivation name is `du-dust` (the attribute path stays `dust`).";
+    };
+    duf = {
+      arch = "duf";
+      nixpkgs = "duf";
+      note = "df replacement -- a readable table of mounted filesystems.";
+    };
+    hexyl = {
+      arch = "hexyl";
+      nixpkgs = "hexyl";
+      note = "hex viewer with colored byte-class highlighting.";
+    };
     file = {
       arch = "file";
       nixpkgs = "file";
@@ -157,7 +197,11 @@
         decode the payload.
       '';
     };
-    tokei = { arch = "tokei"; nixpkgs = "tokei"; note = "lines-of-code counter, by language, per directory -- the fast Rust implementation. Both it and cloc (below) are catalogued deliberately, not as an accidental duplicate; see cloc's own note for the distinction."; };
+    tokei = {
+      arch = "tokei";
+      nixpkgs = "tokei";
+      note = "lines-of-code counter, by language, per directory -- the fast Rust implementation. Both it and cloc (below) are catalogued deliberately, not as an accidental duplicate; see cloc's own note for the distinction.";
+    };
     cloc = {
       arch = "cloc";
       nixpkgs = "cloc";
@@ -174,9 +218,21 @@
         preferred CachyOS one.
       '';
     };
-    tealdeer = { arch = "tealdeer"; nixpkgs = "tealdeer"; note = "tldr client -- community-maintained example-first command summaries, for the `--help` a tool didn't write."; };
-    bc = { arch = "bc"; nixpkgs = "bc"; note = "arbitrary-precision calculator -- the decimal/floating-point escape hatch bash's own `$(( ))` cannot provide at all (bash arithmetic is integer-only)."; };
-    pigz = { arch = "pigz"; nixpkgs = "pigz"; note = "gzip replacement, parallel across every core instead of one -- the same reach-for upgrade `dust`/`duf` above already are for `du`/`df`."; };
+    tealdeer = {
+      arch = "tealdeer";
+      nixpkgs = "tealdeer";
+      note = "tldr client -- community-maintained example-first command summaries, for the `--help` a tool didn't write.";
+    };
+    bc = {
+      arch = "bc";
+      nixpkgs = "bc";
+      note = "arbitrary-precision calculator -- the decimal/floating-point escape hatch bash's own `$(( ))` cannot provide at all (bash arithmetic is integer-only).";
+    };
+    pigz = {
+      arch = "pigz";
+      nixpkgs = "pigz";
+      note = "gzip replacement, parallel across every core instead of one -- the same reach-for upgrade `dust`/`duf` above already are for `du`/`df`.";
+    };
   };
 
   # ── Shell integration: need an rc HOOK, not just a binary ──────────────────────────────────
@@ -205,51 +261,64 @@
       arch = "starship";
       nixpkgs = "starship";
       note = "cross-shell prompt.";
-      shellHook = shell:
-        if shell == "fish"
-        then "starship init fish | source"
-        else ''eval "$(starship init ${shell})"'';
+      shellHook =
+        shell:
+        if shell == "fish" then "starship init fish | source" else ''eval "$(starship init ${shell})"'';
     };
     atuin = {
       arch = "atuin";
       nixpkgs = "atuin";
       note = "shell history, replacing the shell's own -- SQLite-backed, searchable, optionally synced. Sync is a separate `atuin login`/`atuin register`, never something this catalogue renders a value for.";
-      shellHook = shell:
-        if shell == "fish"
-        then "atuin init fish | source"
-        else ''eval "$(atuin init ${shell})"'';
+      shellHook =
+        shell: if shell == "fish" then "atuin init fish | source" else ''eval "$(atuin init ${shell})"'';
     };
     direnv = {
       arch = "direnv";
       nixpkgs = "direnv";
       note = "per-directory environment loader (`.envrc`). The verb is `hook`, not `init` -- see this group's own header for why that is written explicitly rather than generalised.";
-      shellHook = shell:
-        if shell == "fish"
-        then "direnv hook fish | source"
-        else ''eval "$(direnv hook ${shell})"'';
+      shellHook =
+        shell: if shell == "fish" then "direnv hook fish | source" else ''eval "$(direnv hook ${shell})"'';
     };
     zoxide = {
       arch = "zoxide";
       nixpkgs = "zoxide";
       note = "cd replacement ranking directories by frecency (frequency + recency). Belongs to THIS group, not `core`: without its hook there is no `z` at all, which is this group's defining trait -- the binary alone provides nothing a person types. It was previously catalogued in `core` with a note deferring the hook to the consumer as 'a plain interactiveInit line'; no consumer ever wrote one, so the package installed and the command did not exist. A tool that cannot work without a hook must ship the hook.";
-      shellHook = shell:
-        if shell == "fish"
-        then "zoxide init fish | source"
-        else ''eval "$(zoxide init ${shell})"'';
+      shellHook =
+        shell: if shell == "fish" then "zoxide init fish | source" else ''eval "$(zoxide init ${shell})"'';
     };
   };
 
   # ── File / navigation TUIs ──────────────────────────────────────────────────────────────────
   nav = {
-    yazi = { arch = "yazi"; nixpkgs = "yazi"; note = "terminal file manager with built-in image/video preview (shells out to a renderer such as chafa)."; };
-    broot = { arch = "broot"; nixpkgs = "broot"; note = "fuzzy tree navigator -- a directory tree you can search and cd into in one motion, distinct from yazi's file-manager focus (copy/move/preview)."; };
-    superfile = { arch = "superfile"; nixpkgs = "superfile"; note = "panel-based terminal file manager -- multi-pane, mouse-friendly; a different UI shape than yazi's single-pane, keyboard-first one, not a duplicate."; };
-    ncdu = { arch = "ncdu"; nixpkgs = "ncdu"; note = "ncurses disk usage analyzer -- an interactive drill-down, where `dust` (core) is a one-shot printout."; };
+    yazi = {
+      arch = "yazi";
+      nixpkgs = "yazi";
+      note = "terminal file manager with built-in image/video preview (shells out to a renderer such as chafa).";
+    };
+    broot = {
+      arch = "broot";
+      nixpkgs = "broot";
+      note = "fuzzy tree navigator -- a directory tree you can search and cd into in one motion, distinct from yazi's file-manager focus (copy/move/preview).";
+    };
+    superfile = {
+      arch = "superfile";
+      nixpkgs = "superfile";
+      note = "panel-based terminal file manager -- multi-pane, mouse-friendly; a different UI shape than yazi's single-pane, keyboard-first one, not a duplicate.";
+    };
+    ncdu = {
+      arch = "ncdu";
+      nixpkgs = "ncdu";
+      note = "ncurses disk usage analyzer -- an interactive drill-down, where `dust` (core) is a one-shot printout.";
+    };
   };
 
   # ── Editors and multiplexers ────────────────────────────────────────────────────────────────
   edit = {
-    helix = { arch = "helix"; nixpkgs = "helix"; note = "modal editor with LSP/tree-sitter built in, no plugin step required."; };
+    helix = {
+      arch = "helix";
+      nixpkgs = "helix";
+      note = "modal editor with LSP/tree-sitter built in, no plugin step required.";
+    };
     neovim = {
       arch = "neovim";
       nixpkgs = "neovim";
@@ -275,8 +344,16 @@
       };
       note = "terminal-first Vim successor with an extensible Lua configuration surface.";
     };
-    nano = { arch = "nano"; nixpkgs = "nano"; note = "small terminal editor, retained as the dependable low-friction edit path."; };
-    nano-syntax-highlighting = { arch = "nano-syntax-highlighting"; nixpkgs = "nano-syntax-highlighting"; note = "community syntax definitions for Nano; depends on Nano and extends its highlighting coverage."; };
+    nano = {
+      arch = "nano";
+      nixpkgs = "nano";
+      note = "small terminal editor, retained as the dependable low-friction edit path.";
+    };
+    nano-syntax-highlighting = {
+      arch = "nano-syntax-highlighting";
+      nixpkgs = "nano-syntax-highlighting";
+      note = "community syntax definitions for Nano; depends on Nano and extends its highlighting coverage.";
+    };
     emacs-nox = {
       arch = "emacs-nox";
       nixpkgs = "emacs-nox";
@@ -349,26 +426,75 @@
       };
       note = "terminal multiplexer with a discoverable default keybinding layer (on-screen hints) -- tmux's own opposite design choice.";
     };
-    tmux = { arch = "tmux"; nixpkgs = "tmux"; note = "terminal multiplexer -- the older, script/plugin-ecosystem-heavy alternative to zellij; catalogued as a genuine second choice, not superseded by it."; };
+    tmux = {
+      arch = "tmux";
+      nixpkgs = "tmux";
+      note = "terminal multiplexer -- the older, script/plugin-ecosystem-heavy alternative to zellij; catalogued as a genuine second choice, not superseded by it.";
+    };
   };
 
   # ── Git ─────────────────────────────────────────────────────────────────────────────────────
   git = {
-    git = { arch = "git"; nixpkgs = "git"; note = "git itself. This group catalogued four ways to DRIVE git before it catalogued git, so every host got the TUIs and dashboards from a package the distro happened to have pulled in as someone else's dependency. Wanted on every machine -- there is no host in this family where the absence of git would be correct."; };
-    lazygit = { arch = "lazygit"; nixpkgs = "lazygit"; note = "full git TUI -- stage, commit, branch, rebase, stash, all from panels."; };
-    gitui = { arch = "gitui"; nixpkgs = "gitui"; note = "faster-starting, narrower-scope git TUI than lazygit -- staging/committing/diffing, not every git subcommand's own workflow."; };
-    github-cli = { arch = "github-cli"; nixpkgs = "gh"; note = "GitHub's terminal client for repositories, pull requests, issues, releases and API calls."; };
-    gh-dash = { arch = "gh-dash"; aur = true; nixpkgs = "gh-dash"; note = "interactive GitHub pull-request and issue dashboard; uses the GitHub CLI for authentication and API access."; };
+    git = {
+      arch = "git";
+      nixpkgs = "git";
+      note = "git itself. This group catalogued four ways to DRIVE git before it catalogued git, so every host got the TUIs and dashboards from a package the distro happened to have pulled in as someone else's dependency. Wanted on every machine -- there is no host in this family where the absence of git would be correct.";
+    };
+    lazygit = {
+      arch = "lazygit";
+      nixpkgs = "lazygit";
+      note = "full git TUI -- stage, commit, branch, rebase, stash, all from panels.";
+    };
+    gitui = {
+      arch = "gitui";
+      nixpkgs = "gitui";
+      note = "faster-starting, narrower-scope git TUI than lazygit -- staging/committing/diffing, not every git subcommand's own workflow.";
+    };
+    github-cli = {
+      arch = "github-cli";
+      nixpkgs = "gh";
+      note = "GitHub's terminal client for repositories, pull requests, issues, releases and API calls.";
+    };
+    gh-dash = {
+      arch = "gh-dash";
+      aur = true;
+      nixpkgs = "gh-dash";
+      note = "interactive GitHub pull-request and issue dashboard; uses the GitHub CLI for authentication and API access.";
+    };
   };
 
   # ── System / process / resource monitors ───────────────────────────────────────────────────
   system = {
-    btop = { arch = "btop"; nixpkgs = "btop"; note = "resource monitor -- CPU/mem/disk/net/proc, C++ port of bpytop."; };
-    bottom = { arch = "bottom"; nixpkgs = "bottom"; note = "resource monitor, graph-first layout -- a second choice alongside btop, not a replacement for it."; };
-    s-tui = { arch = "s-tui"; nixpkgs = "s-tui"; note = "stress-test + monitor in one -- frequency/temperature/power under synthetic load, not just idle readout."; };
-    isd = { arch = "isd"; nixpkgs = "isd"; note = "interactive systemd TUI -- units, logs, and control (start/stop/restart) from one screen instead of separate systemctl/journalctl calls."; };
-    lazydocker = { arch = "lazydocker"; nixpkgs = "lazydocker"; note = "docker/docker-compose TUI, same family as lazygit -- containers, images, volumes, logs."; };
-    lsof = { arch = "lsof"; nixpkgs = "lsof"; note = "lists open files and the processes holding them -- which process still has a deleted file, a mount point or a socket open. The answer to \"target is busy\" on an unmount or a stuck cleanup, which none of the resource monitors above give: they show what a process is CONSUMING, not what it is HOLDING."; };
+    btop = {
+      arch = "btop";
+      nixpkgs = "btop";
+      note = "resource monitor -- CPU/mem/disk/net/proc, C++ port of bpytop.";
+    };
+    bottom = {
+      arch = "bottom";
+      nixpkgs = "bottom";
+      note = "resource monitor, graph-first layout -- a second choice alongside btop, not a replacement for it.";
+    };
+    s-tui = {
+      arch = "s-tui";
+      nixpkgs = "s-tui";
+      note = "stress-test + monitor in one -- frequency/temperature/power under synthetic load, not just idle readout.";
+    };
+    isd = {
+      arch = "isd";
+      nixpkgs = "isd";
+      note = "interactive systemd TUI -- units, logs, and control (start/stop/restart) from one screen instead of separate systemctl/journalctl calls.";
+    };
+    lazydocker = {
+      arch = "lazydocker";
+      nixpkgs = "lazydocker";
+      note = "docker/docker-compose TUI, same family as lazygit -- containers, images, volumes, logs.";
+    };
+    lsof = {
+      arch = "lsof";
+      nixpkgs = "lsof";
+      note = "lists open files and the processes holding them -- which process still has a deleted file, a mount point or a socket open. The answer to \"target is busy\" on an unmount or a stuck cleanup, which none of the resource monitors above give: they show what a process is CONSUMING, not what it is HOLDING.";
+    };
     hwinfo = {
       arch = "hwinfo";
       nixpkgs = "hwinfo";
@@ -441,14 +567,46 @@
   # here. It mattered more than a mis-filing usually does because consumers select this catalogue as
   # ONE list for every host, so a GUI entry here reaches headless servers too.
   network = {
-    bind = { arch = "bind"; nixpkgs = "bind"; note = "DNS operator tools (`dig`, `host`, `nslookup`) -- inspect resolution without running a name server."; };
-    bandwhich = { arch = "bandwhich"; nixpkgs = "bandwhich"; note = "live per-process bandwidth usage -- which process, which connection, right now."; };
-    ethtool = { arch = "ethtool"; nixpkgs = "ethtool"; note = "inspect and tune Ethernet link, driver and offload state."; };
-    trippy = { arch = "trippy"; nixpkgs = "trippy"; note = "traceroute + ping in one live view, per-hop loss/latency."; };
-    gping = { arch = "gping"; nixpkgs = "gping"; note = "ping with a live graph instead of a scrolling log."; };
-    inetutils = { arch = "inetutils"; nixpkgs = "inetutils"; note = "traditional network clients such as `telnet` and `ftp`, retained for protocol-level diagnostics."; };
-    nmap = { arch = "nmap"; nixpkgs = "nmap"; note = "network discovery and port/service inspection."; };
-    tcpdump = { arch = "tcpdump"; nixpkgs = "tcpdump"; note = "packet capture for protocol-level troubleshooting."; };
+    bind = {
+      arch = "bind";
+      nixpkgs = "bind";
+      note = "DNS operator tools (`dig`, `host`, `nslookup`) -- inspect resolution without running a name server.";
+    };
+    bandwhich = {
+      arch = "bandwhich";
+      nixpkgs = "bandwhich";
+      note = "live per-process bandwidth usage -- which process, which connection, right now.";
+    };
+    ethtool = {
+      arch = "ethtool";
+      nixpkgs = "ethtool";
+      note = "inspect and tune Ethernet link, driver and offload state.";
+    };
+    trippy = {
+      arch = "trippy";
+      nixpkgs = "trippy";
+      note = "traceroute + ping in one live view, per-hop loss/latency.";
+    };
+    gping = {
+      arch = "gping";
+      nixpkgs = "gping";
+      note = "ping with a live graph instead of a scrolling log.";
+    };
+    inetutils = {
+      arch = "inetutils";
+      nixpkgs = "inetutils";
+      note = "traditional network clients such as `telnet` and `ftp`, retained for protocol-level diagnostics.";
+    };
+    nmap = {
+      arch = "nmap";
+      nixpkgs = "nmap";
+      note = "network discovery and port/service inspection.";
+    };
+    tcpdump = {
+      arch = "tcpdump";
+      nixpkgs = "tcpdump";
+      note = "packet capture for protocol-level troubleshooting.";
+    };
     termscp = {
       arch = "termscp";
       nixpkgs = "termscp";
@@ -523,13 +681,21 @@
   # whose entire purpose is a database goes to nixdb; a spreadsheet TUI that happens to have a
   # loader does not.
   data = {
-    jq = { arch = "jq"; nixpkgs = "jq"; note = "JSON query/transform -- the tool half the rest of this family's own `nix eval --json` output gets piped through."; };
+    jq = {
+      arch = "jq";
+      nixpkgs = "jq";
+      note = "JSON query/transform -- the tool half the rest of this family's own `nix eval --json` output gets piped through.";
+    };
     yq = {
       arch = "yq";
       nixpkgs = "yq";
       note = "YAML/XML/TOML processor with jq's own syntax (kislyuk/yq -- a Python wrapper AROUND jq, not a reimplementation of it). nixpkgs also ships a completely different, unrelated `yq-go` (mikefarah/yq, Go, its own query language) under a name that reads as the obvious modern choice -- it is not this tool, and selecting it here would be silently wrong rather than loudly missing. See studies/yq-nixpkgs-namespace-collision.md.";
     };
-    jless = { arch = "jless"; nixpkgs = "jless"; note = "JSON pager -- browse/collapse/search a large document, where jq is for transforming one."; };
+    jless = {
+      arch = "jless";
+      nixpkgs = "jless";
+      note = "JSON pager -- browse/collapse/search a large document, where jq is for transforming one.";
+    };
     visidata = {
       arch = "visidata";
       nixpkgs = "visidata";
@@ -583,15 +749,17 @@
       # nixvps-class hosts (e2-micro, vultr) only ever open a csv/tsv/json/sqlite over SSH, so THEY
       # set `nixsh.tools.lean = true;` and get this derivation instead. See that option's own doc
       # in modules/tools.nix, and `resolveTool` in modules/nixos.nix for where it is actually read.
-      nixpkgsOverride = pkgs: pkgs.visidata.overridePythonAttrs (_old: {
-        propagatedBuildInputs = with pkgs.python3Packages; [
-          python-dateutil
-          pyyaml
-          tabulate
-          wcwidth
-        ];
-        doCheck = false;
-      });
+      nixpkgsOverride =
+        pkgs:
+        pkgs.visidata.overridePythonAttrs (_old: {
+          propagatedBuildInputs = with pkgs.python3Packages; [
+            python-dateutil
+            pyyaml
+            tabulate
+            wcwidth
+          ];
+          doCheck = false;
+        });
     };
   };
 
@@ -609,14 +777,26 @@
   # reports what a file CLAIMS about itself (ffmpeg excepted -- `ffprobe`/`-f null -` genuinely
   # decode), the integrity group decides whether the payload is still sound.
   media = {
-    ffmpeg = { arch = "ffmpeg"; nixpkgs = "ffmpeg"; note = "transcode/inspect -- ffprobe answers what a file actually is, not what its container claims."; };
+    ffmpeg = {
+      arch = "ffmpeg";
+      nixpkgs = "ffmpeg";
+      note = "transcode/inspect -- ffprobe answers what a file actually is, not what its container claims.";
+    };
     mpv = {
       arch = "mpv";
       nixpkgs = "mpv";
       note = "THE MPV EXCEPTION -- see this file's own header. mpv's default is a graphical window; it is catalogued here anyway because the operator runs it as the terminal video/audio player specifically, with vlc (nixmedia) reserved as the graphical fallback. Filed by stated use, not by default.";
     };
-    yt-dlp = { arch = "yt-dlp"; nixpkgs = "yt-dlp"; note = "video/audio downloader."; };
-    chafa = { arch = "chafa"; nixpkgs = "chafa"; note = "renders an image as terminal graphics/ANSI art -- what yazi's own preview pane calls out to."; };
+    yt-dlp = {
+      arch = "yt-dlp";
+      nixpkgs = "yt-dlp";
+      note = "video/audio downloader.";
+    };
+    chafa = {
+      arch = "chafa";
+      nixpkgs = "chafa";
+      note = "renders an image as terminal graphics/ANSI art -- what yazi's own preview pane calls out to.";
+    };
     timg = {
       arch = "timg";
       aur = true;
@@ -652,7 +832,11 @@
         recommended default; tdf is the responsive everyday reader.
       '';
     };
-    cmus = { arch = "cmus"; nixpkgs = "cmus"; note = "ncurses music library browser and player -- no GUI dependency, no display mode to have. The clean worked example for this file's own placement rule."; };
+    cmus = {
+      arch = "cmus";
+      nixpkgs = "cmus";
+      note = "ncurses music library browser and player -- no GUI dependency, no display mode to have. The clean worked example for this file's own placement rule.";
+    };
     exiftool = {
       arch = "perl-image-exiftool";
       nixpkgs = "exiftool";
@@ -752,8 +936,16 @@
         a cross-plane catalogue owes its consumer. See studies/p7zip-arch-name-is-7zip.md.
       '';
     };
-    unzip = { arch = "unzip"; nixpkgs = "unzip"; note = "extracts zip archives, and `zipinfo` lists one without unpacking it. Also the reader for every zip-container document format (docx/xlsx/pptx/odt), which is often the fastest way to find out what is actually inside one."; };
-    zip = { arch = "zip"; nixpkgs = "zip"; note = "creates zip archives -- the separate Info-ZIP half of the pair above, and the one whose absence is only noticed when something needs to be PACKED for a system that reads nothing else. `zip -T` also tests an existing archive's integrity, which is why the zip-container document formats are checkable at all: a failed central directory means a dead Office document."; };
+    unzip = {
+      arch = "unzip";
+      nixpkgs = "unzip";
+      note = "extracts zip archives, and `zipinfo` lists one without unpacking it. Also the reader for every zip-container document format (docx/xlsx/pptx/odt), which is often the fastest way to find out what is actually inside one.";
+    };
+    zip = {
+      arch = "zip";
+      nixpkgs = "zip";
+      note = "creates zip archives -- the separate Info-ZIP half of the pair above, and the one whose absence is only noticed when something needs to be PACKED for a system that reads nothing else. `zip -T` also tests an existing archive's integrity, which is why the zip-container document formats are checkable at all: a failed central directory means a dead Office document.";
+    };
     unar = {
       arch = "unarchiver";
       nixpkgs = "unar";
@@ -773,7 +965,11 @@
         platform uses the other's name.
       '';
     };
-    cabextract = { arch = "cabextract"; nixpkgs = "cabextract"; note = "extracts Microsoft .cab archives -- installer payloads and driver bundles on Windows-sourced media, which no general-purpose extractor here reads."; };
+    cabextract = {
+      arch = "cabextract";
+      nixpkgs = "cabextract";
+      note = "extracts Microsoft .cab archives -- installer payloads and driver bundles on Windows-sourced media, which no general-purpose extractor here reads.";
+    };
   };
 
   # ── Content integrity: does the payload still decode? ───────────────────────────────────────
@@ -822,7 +1018,11 @@
         pacman's own official repositories and the AUR RPC, not assumed from the name.
       '';
     };
-    flac = { arch = "flac"; nixpkgs = "flac"; note = "the FLAC encoder/decoder, catalogued for `flac -t`: FLAC is self-verifying, carrying a per-frame CRC and an MD5 of the fully decoded stream in its own header, so a single command gives a real verdict on the payload with nothing stored on the side. The strongest integrity guarantee available for any format here, and it comes free with the format."; };
+    flac = {
+      arch = "flac";
+      nixpkgs = "flac";
+      note = "the FLAC encoder/decoder, catalogued for `flac -t`: FLAC is self-verifying, carrying a per-frame CRC and an MD5 of the fully decoded stream in its own header, so a single command gives a real verdict on the payload with nothing stored on the side. The strongest integrity guarantee available for any format here, and it comes free with the format.";
+    };
     shntool = {
       arch = "shntool";
       aur = true;
@@ -852,7 +1052,11 @@
         AUR-only on Arch (`aur = true`), an ordinary nixpkgs attribute.
       '';
     };
-    rhash = { arch = "rhash"; nixpkgs = "rhash"; note = "multi-algorithm hashing that also READS and WRITES the digest-file formats found in the wild -- SFV, BSD-style, magnet links -- so an archive that arrived with a .sfv beside it can be verified with the file it came with instead of a hand-rolled comparison. Complements hashdeep: that one audits a tree against its own manifest, this one speaks other people's manifest formats."; };
+    rhash = {
+      arch = "rhash";
+      nixpkgs = "rhash";
+      note = "multi-algorithm hashing that also READS and WRITES the digest-file formats found in the wild -- SFV, BSD-style, magnet links -- so an archive that arrived with a .sfv beside it can be verified with the file it came with instead of a hand-rolled comparison. Complements hashdeep: that one audits a tree against its own manifest, this one speaks other people's manifest formats.";
+    };
     par2cmdline = {
       arch = "par2cmdline";
       nixpkgs = "par2cmdline";
@@ -871,17 +1075,37 @@
 
   # ── Terminal communication clients ──────────────────────────────────────────────────────────
   comms = {
-    aerc = { arch = "aerc"; nixpkgs = "aerc"; note = "email client, mutt-successor keybindings, native IMAP/JMAP/SMTP -- no MUA-to-terminal bridge needed."; };
-    gomuks = { arch = "gomuks"; nixpkgs = "gomuks"; note = "Matrix client."; };
-    newsboat = { arch = "newsboat"; nixpkgs = "newsboat"; note = "RSS/Atom reader."; };
+    aerc = {
+      arch = "aerc";
+      nixpkgs = "aerc";
+      note = "email client, mutt-successor keybindings, native IMAP/JMAP/SMTP -- no MUA-to-terminal bridge needed.";
+    };
+    gomuks = {
+      arch = "gomuks";
+      nixpkgs = "gomuks";
+      note = "Matrix client.";
+    };
+    newsboat = {
+      arch = "newsboat";
+      nixpkgs = "newsboat";
+      note = "RSS/Atom reader.";
+    };
   };
 
   # ── Terminal session recording -- records a TERMINAL, a digital interface this repo owns.
   # Deliberately not nixrecord's: nixrecord captures the real world (camera, microphone, capture
   # card), never a digital interface -- see this file's own header for the full rule. ──────────
   record = {
-    vhs = { arch = "vhs"; nixpkgs = "vhs"; note = "scripted terminal recording -- a `.tape` file describing keystrokes and timing renders to a GIF/MP4/WebM reproducibly, the way a Dockerfile reproduces an image."; };
-    asciinema = { arch = "asciinema"; nixpkgs = "asciinema"; note = "live terminal session recording -- captures the actual session as it happens, where vhs scripts one ahead of time."; };
+    vhs = {
+      arch = "vhs";
+      nixpkgs = "vhs";
+      note = "scripted terminal recording -- a `.tape` file describing keystrokes and timing renders to a GIF/MP4/WebM reproducibly, the way a Dockerfile reproduces an image.";
+    };
+    asciinema = {
+      arch = "asciinema";
+      nixpkgs = "asciinema";
+      note = "live terminal session recording -- captures the actual session as it happens, where vhs scripts one ahead of time.";
+    };
   };
 
   # ── Misc ─────────────────────────────────────────────────────────────────────────────────────
@@ -904,10 +1128,26 @@
         config-only and never creates a second per-user copy.
       '';
     };
-    navi = { arch = "navi"; nixpkgs = "navi"; note = "interactive cheatsheet -- fzf-driven, fills in command placeholders rather than just displaying a static tldr page."; };
-    serpl = { arch = "serpl"; nixpkgs = "serpl"; note = "search-and-replace TUI across a project tree, VS Code's own find-and-replace panel as a terminal tool."; };
-    glow = { arch = "glow"; nixpkgs = "glow"; note = "markdown renderer -- README/docs read as formatted text in the terminal instead of raw source."; };
-    slumber = { arch = "slumber"; nixpkgs = "slumber"; note = "REST client TUI -- request collections, environments, chained requests; a terminal-native alternative to a GUI client like Postman/Insomnia."; };
+    navi = {
+      arch = "navi";
+      nixpkgs = "navi";
+      note = "interactive cheatsheet -- fzf-driven, fills in command placeholders rather than just displaying a static tldr page.";
+    };
+    serpl = {
+      arch = "serpl";
+      nixpkgs = "serpl";
+      note = "search-and-replace TUI across a project tree, VS Code's own find-and-replace panel as a terminal tool.";
+    };
+    glow = {
+      arch = "glow";
+      nixpkgs = "glow";
+      note = "markdown renderer -- README/docs read as formatted text in the terminal instead of raw source.";
+    };
+    slumber = {
+      arch = "slumber";
+      nixpkgs = "slumber";
+      note = "REST client TUI -- request collections, environments, chained requests; a terminal-native alternative to a GUI client like Postman/Insomnia.";
+    };
     gum = {
       arch = "gum";
       nixpkgs = "gum";

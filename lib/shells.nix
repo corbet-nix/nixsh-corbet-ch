@@ -15,7 +15,7 @@
     # fish is not POSIX. Its export syntax, its arrays and its functions all differ, which is why
     # only the ENVIRONMENT layer is shared across shells and aliases/functions are per-shell.
     exportFmt = name: value: ''set -gx ${name} "${value}"'';
-    pathFmt = p: ''fish_add_path ${p}'';
+    pathFmt = p: "fish_add_path ${p}";
     rcPath = ".config/fish/config.fish";
   };
 

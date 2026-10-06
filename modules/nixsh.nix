@@ -45,29 +45,33 @@ let
   #
   # `-r`, not `-f`/`-e`: an unreadable file is as unusable as a missing one, and `source` on it
   # would abort the rc file rather than degrade.
-  underlayBlock = u:
+  underlayBlock =
+    u:
     let
       header = ''# nixsh underlay "${u.name}" -- the distro's own base layer, sourced BEFORE anything nixsh declares.'';
     in
     if u.shell == "fish" then
-      lib.concatStringsSep "\n"
-        (lib.filter (x: x != "") [
+      lib.concatStringsSep "\n" (
+        lib.filter (x: x != "") [
           header
           u.before
           ''
             if test -r ${escapeFishSingle u.path}
                 source ${escapeFishSingle u.path}
             end''
-        ])
+        ]
+      )
     else
-      lib.concatStringsSep "\n" (lib.filter (x: x != "") [
-        header
-        u.before
-        ''
-          if [ -r ${lib.escapeShellArg u.path} ]; then
-            source ${lib.escapeShellArg u.path}
-          fi''
-      ]);
+      lib.concatStringsSep "\n" (
+        lib.filter (x: x != "") [
+          header
+          u.before
+          ''
+            if [ -r ${lib.escapeShellArg u.path} ]; then
+              source ${lib.escapeShellArg u.path}
+            fi''
+        ]
+      );
 
   # Every declared-and-enabled entry, each carrying its own attribute KEY back out as `name` --
   # the same shape nixagent's own `resolve` uses, and for the same reason: everything downstream
@@ -76,8 +80,9 @@ let
   # on `path` would be a second source of truth. `mapAttrsToList` iterates in attribute-name
   # order, so the rendered order is the declaration's own alphabetical order -- deterministic, and
   # stable across a host adding an unrelated entry.
-  underlayList = lib.mapAttrsToList (n: u: u // { name = n; })
-    (lib.filterAttrs (_: u: u.enable) cfg.underlay);
+  underlayList = lib.mapAttrsToList (n: u: u // { name = n; }) (
+    lib.filterAttrs (_: u: u.enable) cfg.underlay
+  );
 
   underlayFor = layer: lib.filter (u: u.layer == layer) underlayList;
 
@@ -86,15 +91,16 @@ let
   # of matching on a string. Declared last, so it wins over a hand-set environment.variables
   # TERMINAL -- there is one canonical place to say this, and it is the option, not the raw var.
   effectiveVariables =
-    cfg.environment.variables
-    // lib.optionalAttrs (cfg.terminal != null) { TERMINAL = cfg.terminal; };
+    cfg.environment.variables // lib.optionalAttrs (cfg.terminal != null) { TERMINAL = cfg.terminal; };
 
   # The shared layer, rendered into each shell's own syntax.
-  envFor = shell:
-    let c = catalogue.${shell}; in
+  envFor =
+    shell:
+    let
+      c = catalogue.${shell};
+    in
     lib.concatStringsSep "\n" (
-      (lib.mapAttrsToList c.exportFmt effectiveVariables)
-      ++ (map c.pathFmt cfg.environment.path)
+      (lib.mapAttrsToList c.exportFmt effectiveVariables) ++ (map c.pathFmt cfg.environment.path)
     );
 
   mkShell = name: {
@@ -128,22 +134,26 @@ let
   # `<shell> -c '<guard-test>'` (no `-i`) prints nothing/false for all three -- this is also
   # exactly what `ssh host '<command>'` invokes, so it is the real failure mode, not a synthetic
   # one -- and `<shell> -i -c '<guard-test>'` (forced interactive) prints true for all three.
-  greetingGuard = shell: command:
-    if shell == "fish" then ''
-      if status is-interactive
-        ${command}
-      end
-    ''
-    else if shell == "bash" then ''
-      if [[ $- == *i* ]]; then
-        ${command}
-      fi
-    ''
-    else ''
-      if [[ -o interactive ]]; then
-        ${command}
-      fi
-    '';
+  greetingGuard =
+    shell: command:
+    if shell == "fish" then
+      ''
+        if status is-interactive
+          ${command}
+        end
+      ''
+    else if shell == "bash" then
+      ''
+        if [[ $- == *i* ]]; then
+          ${command}
+        fi
+      ''
+    else
+      ''
+        if [[ -o interactive ]]; then
+          ${command}
+        fi
+      '';
 
   # fastfetch's own upstream default module list (`fastfetch --gen-config`, checked live against
   # 2.66.0 on this machine, not invented) -- which is ALSO exactly what CachyOS's own vendor
@@ -347,100 +357,105 @@ in
     # doing nothing if a NixOS host declares one.
     underlay = lib.mkOption {
       default = { };
-      type = lib.types.attrsOf (lib.types.submodule {
-        options = {
-          enable = lib.mkOption {
-            type = lib.types.bool;
-            default = true;
-            description = "Whether this underlay entry applies. Defaults to true: declaring an entry at all is the decision, and a consumer that wants one temporarily out of the way should be able to say so without deleting the declaration (and losing the comment that explains it).";
+      type = lib.types.attrsOf (
+        lib.types.submodule {
+          options = {
+            enable = lib.mkOption {
+              type = lib.types.bool;
+              default = true;
+              description = "Whether this underlay entry applies. Defaults to true: declaring an entry at all is the decision, and a consumer that wants one temporarily out of the way should be able to say so without deleting the declaration (and losing the comment that explains it).";
+            };
+
+            path = lib.mkOption {
+              type = lib.types.str;
+              example = "/usr/share/cachyos-fish-config/cachyos-config.fish";
+              description = ''
+                Absolute path to the distro's own base, on the TARGET machine. A file for
+                `layer = "shell"`, a directory for `layer = "files"`.
+
+                Never read by Nix. Tested at runtime, every time, by whatever actually consumes it --
+                so a host where the providing package is absent, removed later, or never existed
+                degrades to "no base layer" and keeps everything nixsh declares.
+              '';
+            };
+
+            layer = lib.mkOption {
+              type = lib.types.enum [
+                "shell"
+                "files"
+              ];
+              description = "How the base lands: `shell` sources a script before nixsh's own rc content, `files` links a directory's children into a config directory. See this option's own header for the full account of both.";
+            };
+
+            package = lib.mkOption {
+              type = lib.types.nullOr lib.types.str;
+              default = null;
+              example = "cachyos-fish-config";
+              description = ''
+                The pacman package that PROVIDES `path`, surfaced through `underlayPackages` for the
+                host's own reconciler. Optional, and null by default, because a base can also come
+                from a package the host already installs for another reason entirely.
+
+                Declaring it is what turns "we depend on a distro file" into something a machine can
+                actually reproduce -- the alternative is a `path` that happens to exist on the boxes
+                it was written on and silently does not on the next one. nixsh installs nothing
+                itself here, on any platform: same split it already states for the shells themselves
+                (nix owns config, the system owns the binary), so this is a NAME published for
+                `nixarch.packages.pacman`, not an installation.
+              '';
+            };
+
+            shell = lib.mkOption {
+              type = lib.types.nullOr (lib.types.enum (lib.attrNames catalogue));
+              default = null;
+              description = "`layer = \"shell\"` only: which shell sources this base. Required there, and meaningless (asserted against) otherwise.";
+            };
+
+            before = lib.mkOption {
+              type = lib.types.lines;
+              default = "";
+              description = ''
+                `layer = "shell"` only: literal shell run immediately BEFORE the base is sourced,
+                in the same file.
+
+                This is not a general escape hatch -- `interactiveInit` already is one, and it lands
+                AFTER the base, which is where content belongs by default. `before` exists for the
+                narrow case where the BASE ITSELF reads something at load time and would otherwise
+                read it wrong: a bundled plugin that probes for a helper binary while it is being
+                sourced, for instance, has already decided whether to enable itself by the time
+                anything after the source line runs. Content that merely needs to WIN goes after;
+                content the base must SEE goes here.
+              '';
+            };
+
+            into = lib.mkOption {
+              type = lib.types.nullOr lib.types.str;
+              default = null;
+              example = "micro";
+              description = "`layer = \"files\"` only: the tool's config directory, relative to the XDG config home, that the base's children are linked into. Required there, and meaningless (asserted against) otherwise.";
+            };
+
+            ours = lib.mkOption {
+              type = lib.types.listOf lib.types.str;
+              default = [ ];
+              example = [ "settings.json" ];
+              description = ''
+                `layer = "files"` only: names inside `into` that NIXSH's consumer declares itself
+                (through `xdg.configFile`, typically). They are never taken from the base, however
+                the base's own copy is named.
+
+                This is the merge direction, written down. Everything not listed here comes from the
+                distro and tracks it; everything listed here is ours and the base does not get a
+                vote. The linker additionally refuses to replace ANY occupied name it did not create
+                itself, so a forgotten entry here fails by leaving the declared file alone rather
+                than by clobbering it -- but it is still declared, because the pruning half needs to
+                know a name became ours, and because the reader of a host's config deserves to see
+                which files are the deliberate overrides.
+              '';
+            };
           };
-
-          path = lib.mkOption {
-            type = lib.types.str;
-            example = "/usr/share/cachyos-fish-config/cachyos-config.fish";
-            description = ''
-              Absolute path to the distro's own base, on the TARGET machine. A file for
-              `layer = "shell"`, a directory for `layer = "files"`.
-
-              Never read by Nix. Tested at runtime, every time, by whatever actually consumes it --
-              so a host where the providing package is absent, removed later, or never existed
-              degrades to "no base layer" and keeps everything nixsh declares.
-            '';
-          };
-
-          layer = lib.mkOption {
-            type = lib.types.enum [ "shell" "files" ];
-            description = "How the base lands: `shell` sources a script before nixsh's own rc content, `files` links a directory's children into a config directory. See this option's own header for the full account of both.";
-          };
-
-          package = lib.mkOption {
-            type = lib.types.nullOr lib.types.str;
-            default = null;
-            example = "cachyos-fish-config";
-            description = ''
-              The pacman package that PROVIDES `path`, surfaced through `underlayPackages` for the
-              host's own reconciler. Optional, and null by default, because a base can also come
-              from a package the host already installs for another reason entirely.
-
-              Declaring it is what turns "we depend on a distro file" into something a machine can
-              actually reproduce -- the alternative is a `path` that happens to exist on the boxes
-              it was written on and silently does not on the next one. nixsh installs nothing
-              itself here, on any platform: same split it already states for the shells themselves
-              (nix owns config, the system owns the binary), so this is a NAME published for
-              `nixarch.packages.pacman`, not an installation.
-            '';
-          };
-
-          shell = lib.mkOption {
-            type = lib.types.nullOr (lib.types.enum (lib.attrNames catalogue));
-            default = null;
-            description = "`layer = \"shell\"` only: which shell sources this base. Required there, and meaningless (asserted against) otherwise.";
-          };
-
-          before = lib.mkOption {
-            type = lib.types.lines;
-            default = "";
-            description = ''
-              `layer = "shell"` only: literal shell run immediately BEFORE the base is sourced,
-              in the same file.
-
-              This is not a general escape hatch -- `interactiveInit` already is one, and it lands
-              AFTER the base, which is where content belongs by default. `before` exists for the
-              narrow case where the BASE ITSELF reads something at load time and would otherwise
-              read it wrong: a bundled plugin that probes for a helper binary while it is being
-              sourced, for instance, has already decided whether to enable itself by the time
-              anything after the source line runs. Content that merely needs to WIN goes after;
-              content the base must SEE goes here.
-            '';
-          };
-
-          into = lib.mkOption {
-            type = lib.types.nullOr lib.types.str;
-            default = null;
-            example = "micro";
-            description = "`layer = \"files\"` only: the tool's config directory, relative to the XDG config home, that the base's children are linked into. Required there, and meaningless (asserted against) otherwise.";
-          };
-
-          ours = lib.mkOption {
-            type = lib.types.listOf lib.types.str;
-            default = [ ];
-            example = [ "settings.json" ];
-            description = ''
-              `layer = "files"` only: names inside `into` that NIXSH's consumer declares itself
-              (through `xdg.configFile`, typically). They are never taken from the base, however
-              the base's own copy is named.
-
-              This is the merge direction, written down. Everything not listed here comes from the
-              distro and tracks it; everything listed here is ours and the base does not get a
-              vote. The linker additionally refuses to replace ANY occupied name it did not create
-              itself, so a forgotten entry here fails by leaving the declared file alone rather
-              than by clobbering it -- but it is still declared, because the pruning half needs to
-              know a name became ours, and because the reader of a host's config deserves to see
-              which files are the deliberate overrides.
-            '';
-          };
-        };
-      });
+        }
+      );
       description = ''
         Distro-provided base layers, one entry per tool, keyed by any name you like (the key is
         used in generated comments and activation output, so make it the tool's name).
@@ -715,17 +730,20 @@ in
   config = {
     nixsh.archPackages = map (s: catalogue.${s}.arch) enabled;
 
-    nixsh.greetingInvocations = lib.genAttrs (lib.attrNames catalogue)
-      (s: lib.optionalString (cfg.greeting.command != "") (greetingGuard s cfg.greeting.command));
+    nixsh.greetingInvocations = lib.genAttrs (lib.attrNames catalogue) (
+      s: lib.optionalString (cfg.greeting.command != "") (greetingGuard s cfg.greeting.command)
+    );
 
-    nixsh.underlaySources = lib.genAttrs (lib.attrNames catalogue)
-      (s: lib.concatStringsSep "\n\n"
-        (map underlayBlock (lib.filter (u: u.shell == s) (underlayFor "shell"))));
+    nixsh.underlaySources = lib.genAttrs (lib.attrNames catalogue) (
+      s:
+      lib.concatStringsSep "\n\n" (map underlayBlock (lib.filter (u: u.shell == s) (underlayFor "shell")))
+    );
 
     nixsh.underlayFiles = underlayFor "files";
 
-    nixsh.underlayPackages =
-      lib.unique (map (u: u.package) (lib.filter (u: u.package != null) underlayList));
+    nixsh.underlayPackages = lib.unique (
+      map (u: u.package) (lib.filter (u: u.package != null) underlayList)
+    );
 
     # Alias values are wrapped in SINGLE quotes, per-shell-escaped, never bare double quotes: a
     # value containing its own embedded `"` -- an SSH remote command is the common real case,
@@ -739,21 +757,38 @@ in
     # close both holes at once -- found live migrating julian-corbet/infra's elitebook host off
     # `programs.fish.shellAliases` onto this option, where five of seven real aliases hit exactly
     # the first failure mode.
-    nixsh.rcFiles = lib.listToAttrs (map
-      (s: lib.nameValuePair catalogue.${s}.rcPath (lib.concatStringsSep "\n" (lib.filter (x: x != "") [
-        "# Generated by nixsh. Do not edit."
-        (envFor s)
-        (lib.concatStringsSep "\n" (lib.mapAttrsToList
-          (n: v:
-            if s == "fish"
-            then "alias ${n} ${escapeFishSingle v}" # fish's own two-word `alias NAME VALUE` form
-            else "alias ${n}=${lib.escapeShellArg v}") # POSIX `alias NAME=VALUE`, one word, no space
-          cfg.${s}.aliases))
-        (lib.optionalString (s == "fish") (lib.concatStringsSep "\n"
-          (lib.mapAttrsToList (n: v: "set -q ${n}; or set -U ${n} ${escapeFishSingle v}") cfg.fish.universalVariables)))
-        cfg.${s}.interactiveInit
-        cfg.greetingInvocations.${s}
-      ])))
-      enabled);
+    nixsh.rcFiles = lib.listToAttrs (
+      map (
+        s:
+        lib.nameValuePair catalogue.${s}.rcPath (
+          lib.concatStringsSep "\n" (
+            lib.filter (x: x != "") [
+              "# Generated by nixsh. Do not edit."
+              (envFor s)
+              (lib.concatStringsSep "\n" (
+                lib.mapAttrsToList
+                  (
+                    n: v:
+                    if s == "fish" then
+                      "alias ${n} ${escapeFishSingle v}" # fish's own two-word `alias NAME VALUE` form
+                    else
+                      "alias ${n}=${lib.escapeShellArg v}"
+                  ) # POSIX `alias NAME=VALUE`, one word, no space
+                  cfg.${s}.aliases
+              ))
+              (lib.optionalString (s == "fish") (
+                lib.concatStringsSep "\n" (
+                  lib.mapAttrsToList (
+                    n: v: "set -q ${n}; or set -U ${n} ${escapeFishSingle v}"
+                  ) cfg.fish.universalVariables
+                )
+              ))
+              cfg.${s}.interactiveInit
+              cfg.greetingInvocations.${s}
+            ]
+          )
+        )
+      ) enabled
+    );
   };
 }

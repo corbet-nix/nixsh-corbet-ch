@@ -12,15 +12,20 @@
 # and hit the throw for real. A `mkOption`/attrset key can exist and still not be a package; only
 # forcing the value tells you. This file exists in nixsh for the same reason it exists in
 # nixmedia — the mistake it catches is generic to any name→package table, not specific to media.
-{ nixpkgs ? <nixpkgs> }:
+{
+  nixpkgs ? <nixpkgs>,
+}:
 let
   pkgs = import nixpkgs { config.allowUnfree = true; };
   lib = pkgs.lib;
   cat = import ../lib/tools.nix { };
   all = lib.flatten (map lib.attrValues (lib.attrValues cat));
   named = lib.filter (t: t.nixpkgs != null) all;
-  resolves = t:
-    let path = lib.splitString "." t.nixpkgs; in
+  resolves =
+    t:
+    let
+      path = lib.splitString "." t.nixpkgs;
+    in
     lib.hasAttrByPath path pkgs
     && (builtins.tryEval (builtins.seq (lib.getAttrFromPath path pkgs) true)).success;
 in

@@ -1,5 +1,9 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-{ lib, stdenvNoCC, fetchurl }:
+{
+  lib,
+  stdenvNoCC,
+  fetchurl,
+}:
 
 let
   version = "6.5.0";
@@ -13,8 +17,9 @@ let
       hash = "sha256-DGS/vtQgFp2Y24q2fx8EIO2PpR2jnux7LDPYNNOZooA=";
     };
   };
-  source = sources.${stdenvNoCC.hostPlatform.system} or
-    (throw "crow-cli: unsupported system ${stdenvNoCC.hostPlatform.system}");
+  source =
+    sources.${stdenvNoCC.hostPlatform.system}
+      or (throw "crow-cli: unsupported system ${stdenvNoCC.hostPlatform.system}");
 in
 stdenvNoCC.mkDerivation {
   pname = "crow-cli";

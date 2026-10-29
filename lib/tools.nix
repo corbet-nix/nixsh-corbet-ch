@@ -455,6 +455,27 @@
       nixpkgs = "gh";
       note = "GitHub's terminal client for repositories, pull requests, issues, releases and API calls.";
     };
+    git-lfs = {
+      arch = "git-lfs";
+      nixpkgs = "git-lfs";
+      note = "large-file storage for git; the brain and infra repositories track binaries through it.";
+    };
+    git-filter-repo = {
+      arch = "git-filter-repo";
+      nixpkgs = "git-filter-repo";
+      note = "history rewriting (path removal, renames, secret scrubbing) that git filter-branch does badly.";
+    };
+    git-crypt = {
+      arch = "git-crypt";
+      nixpkgs = "git-crypt";
+      note = "transparent file encryption inside a git repository.";
+    };
+    transcrypt = {
+      arch = "transcrypt";
+      aur = true;
+      nixpkgs = "transcrypt";
+      note = "openssl-based transparent file encryption in git; the AUR is its only Arch source.";
+    };
     gh-dash = {
       arch = "gh-dash";
       aur = true;

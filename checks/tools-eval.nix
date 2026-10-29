@@ -70,6 +70,10 @@ let
       "gitui"
       "github-cli"
       "gh-dash"
+      "git-lfs"
+      "git-filter-repo"
+      "git-crypt"
+      "transcrypt"
     ];
     system = [
       "btop"
@@ -172,8 +176,8 @@ let
     # comms, record, misc) -- so adding a tool to the fixture means editing both the total and the
     # term it belongs to, and a label that no longer adds up is itself the signal that one of the
     # two was forgotten.
-    "every group contributes to \`selected\` (16+4+4+7+4+8+7+4+12+5+6+3+2+9 = 91)" =
-      lib.length full.selected == 91;
+    "every group contributes to \`selected\` (91 + the four terminal git extras = 95)" =
+      lib.length full.selected == 95;
 
     "Crow CI uses its custom package resolver, never the unrelated Arch/AUR/nixpkgs crowcpp package" =
       let
@@ -199,6 +203,7 @@ let
         "shntool"
         "termpdf-git"
         "timg"
+        "transcrypt"
       ];
 
     "all three PDF readers resolve on both system planes without shadowing Arch's own packages" =

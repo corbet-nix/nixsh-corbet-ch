@@ -603,7 +603,7 @@ in
     loginShellUsers = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [ ];
-      example = [ "richc" ];
+      example = [ "alice" ];
       description = ''
         Users whose login shell is actually SET to `loginShell`, rather than merely compared
         against it. Empty (the default) keeps `loginShell` a pure declaration, so composing this
@@ -754,7 +754,7 @@ in
     # shells both interpolate `$variable` and command substitution inside `"..."`, so a value
     # containing a literal `$` would have been silently expanded at RENDER time (nixsh evaluating
     # the alias into rcFiles), not left alone the way a fixed alias value should be. Single quotes
-    # close both holes at once -- found live migrating julian-corbet/infra's elitebook host off
+    # close both holes at once -- found live during a real host migration off
     # `programs.fish.shellAliases` onto this option, where five of seven real aliases hit exactly
     # the first failure mode.
     nixsh.rcFiles = lib.listToAttrs (

@@ -458,7 +458,7 @@
     git-lfs = {
       arch = "git-lfs";
       nixpkgs = "git-lfs";
-      note = "large-file storage for git; the brain and infra repositories track binaries through it.";
+      note = "large-file storage for git; repositories that track binaries use it.";
     };
     git-filter-repo = {
       arch = "git-filter-repo";
@@ -568,7 +568,7 @@
         Nothing in `misc` is an inspector; this is.
 
         THE SAME WORD THREE TIMES OVER -- pacman package, nixpkgs attribute and the single binary
-        are all `wev`, which is rare enough in this file to be worth stating. Verified 2026-08-08
+        are all `wev`, which is rare enough in this file to be worth stating. Verified
         the way this file's header requires: `pacman -Si wev` resolves on a live CachyOS host
         (`cachyos-extra-v3`, a rebuild of the Arch repo rather than a derivative-only package),
         archlinux.org's package search returns one result in `extra`, the AUR RPC returns zero, and
@@ -581,7 +581,7 @@
   };
 
   # ── Network diagnostics ─────────────────────────────────────────────────────────────────────
-  # `sniffnet` was dropped from this group (2026-08-07) for failing this catalogue's own admission
+  # `sniffnet` was dropped from this group for failing this catalogue's own admission
   # test: it is a GUI application, not a TUI -- an Iced app shipping a .desktop file and depending
   # on fontconfig/freetype/zenity/xdg-desktop-portal. The test is whether the tool has a display
   # mode at all and whether that is its DEFAULT; if yes it belongs to a display-substrate repo, not
@@ -680,7 +680,7 @@
         NO DISPLAY MODE AT ALL, so it clears this catalogue's admission test outright -- no
         argument needed about defaults, unlike the mpv exception the header documents.
 
-        Verified (2026-08-08): `pacman -Si rsync` resolves in an official repository (`extra`
+        Verified: `pacman -Si rsync` resolves in an official repository (`extra`
         upstream, served as a `cachyos-extra-v3` rebuild on a v3 host -- a rebuild of the Arch
         repo, not a derivative-only package), archlinux.org's package search confirms one result
         in `extra`, and the AUR RPC returns zero. So `aur` stays unset, which is the direction
@@ -765,10 +765,10 @@
       # THIS TRIMMED BUILD IS OPT-IN, not the new default -- the operator's own call, not a
       # correction of the analysis above. Whether xlsx/pdf/hdf5/pyarrow etc. are worth 1 GiB
       # depends on what the HOST actually does with visidata, and this catalogue has no way to
-      # know that from the package name alone: corbet-server crunches the data those loaders read,
-      # so it stays on the full build (sets nothing, `nixsh.tools.lean` defaults false); the
-      # nixvps-class hosts (e2-micro, vultr) only ever open a csv/tsv/json/sqlite over SSH, so THEY
-      # set `nixsh.tools.lean = true;` and get this derivation instead. See that option's own doc
+      # know that from the package name alone: a host that crunches the data those loaders read
+      # stays on the full build (sets nothing, `nixsh.tools.lean` defaults false); the
+      # nixvps-class hosts (small VPS instances) only ever open a csv/tsv/json/sqlite over SSH,
+      # so THEY set `nixsh.tools.lean = true;` and get this derivation instead. See that option's own doc
       # in modules/tools.nix, and `resolveTool` in modules/nixos.nix for where it is actually read.
       nixpkgsOverride =
         pkgs:
@@ -1190,7 +1190,7 @@
         needs no hook, no rc line and no cooperation from the shell at all -- it is an ordinary
         binary, invoked by name, from any shell or none.
 
-        Verified (2026-08-10) the way this file's header requires. Arch: `pacman -Si gum` resolves
+        Verified the way this file's header requires. Arch: `pacman -Si gum` resolves
         in an official repository, and archlinux.org's own package search returns exactly one
         result -- `extra`, 0.17.0-1 -- so the `cachyos-extra-v3` copy a v3 host actually installs
         is a rebuild of that Arch package rather than a derivative-only one; the AUR RPC returns

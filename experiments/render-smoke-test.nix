@@ -42,7 +42,7 @@ let
           fish.universalVariables.fish_greeting = "";
           bash.aliases.ll = "ls -alh";
           # The regression case: an alias value with its OWN embedded double quotes -- an SSH
-          # remote command is the real one that broke (a real consumer host, 2026-08-01). Naive
+          # remote command is the real one that broke (seen in a real consumer configuration). Naive
           # `alias name="value"` rendering used to mangle this into several words; both fish's
           # `alias` builtin and POSIX `alias name=value` reject that outright.
           fish.aliases."tmux@x" = ''ssh -t x "tmux new -A -s tmux@x"'';

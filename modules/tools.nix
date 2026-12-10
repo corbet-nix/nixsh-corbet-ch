@@ -69,9 +69,9 @@ in
         Off by default ON PURPOSE: a host that sets nothing keeps the SAME build it has always
         had -- the full one, every loader present -- because the operator's own call is that
         leanness is a per-host trade a machine opts INTO, not a capability this catalogue quietly
-        takes away from whichever host happens to actually use the dropped formats (corbet-server,
-        which crunches the data those loaders read, stays on the full build for exactly that
-        reason). A tiny host that never opens an xlsx/parquet/hdf5/pdf in visidata -- the nixvps
+        takes away from whichever host happens to actually use the dropped formats (a host that
+        crunches the data those loaders read stays on the full build for exactly that reason). A
+        tiny host that never opens an xlsx/parquet/hdf5/pdf in visidata -- the nixvps
         class today -- sets `nixsh.tools.lean = true;` once and gets the trimmed derivation for
         every entry that has one, present or future; nothing here re-decides that per entry.
 

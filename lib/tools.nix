@@ -49,13 +49,17 @@
 #
 # `package` (optional, a function `pkgs -> derivation`) supplies the Nix-side package when
 # `nixpkgs = null`. The Arch backend still prefers the distro whenever `arch` names a package;
-# it installs this derivation itself only when `arch = null` too. That supports both shapes which
-# exist in the real package sources: Crow is absent from both and uses the custom derivation on
-# both system planes, while termpdf exists in the AUR but not nixpkgs and therefore uses the AUR
-# build on Arch and the pinned derivation on NixOS. This is not an override of a package the
-# relevant platform already carries -- if nixpkgs gains termpdf, or Arch/AUR gains Crow CI's real
-# client, replace that side with the ordinary name mapping so the system owns the binary in the
-# usual way. home-manager remains config-only in either case.
+# it installs this derivation itself only when `arch = null` too. Crow is absent from both package
+# sources and uses the custom derivation (a fetched release binary) on both system planes. This is
+# not an override of a package the relevant platform already carries -- if nixpkgs or Arch/AUR
+# gains Crow CI's real client, replace that side with the ordinary name mapping so the system owns
+# the binary in the usual way. home-manager remains config-only in either case.
+#
+# A tool that exists on one plane only is not given a recipe on the other. An AUR-only tool is
+# written as `nixpkgs = null` with no `package`: Arch installs it from the AUR, and the NixOS
+# backend does not install it but names it in `nixsh.tools.unavailableOnNixos` and warns, so the
+# gap is visible rather than silent (see the `termpdf` entry). This catalogue carries no recipe
+# that compiles software.
 #
 # `nixpkgsOverride` (optional, a function `pkgs -> derivation`) is the escape hatch for an entry
 # whose bare nixpkgs attribute is the wrong thing to install as-is -- the identical shape
@@ -839,13 +843,12 @@
       arch = "termpdf-git";
       aur = true;
       nixpkgs = null;
-      package = pkgs: pkgs.callPackage ../packages/termpdf.nix { };
       note = ''
         the original barebones graphical PDF reader for Kitty, iTerm2 and Sixel terminals. Arch
-        carries dsanson/termpdf as the AUR package `termpdf-git`; nixpkgs has no package, so the
-        NixOS side uses this repo's pinned source derivation. This is the asymmetric `package`
-        case documented in this file's header: Arch keeps its distro package, NixOS gets the same
-        upstream through Nix, and neither plane silently drops the selection.
+        carries dsanson/termpdf as the AUR package `termpdf-git`; nixpkgs has no package and this
+        catalogue ships no recipe for it, so it is Arch-only: the NixOS backend does not install
+        it and names it in `unavailableOnNixos` (the "no nixpkgs equivalent exists" case) instead
+        of dropping the selection silently.
 
         Upstream is an old Bash implementation and explicitly calls itself a hack. It is kept as
         a distinct third reader because its iTerm2 escape-sequence path and explicit `-sixel`

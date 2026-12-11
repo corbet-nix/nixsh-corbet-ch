@@ -112,7 +112,7 @@ in
         visible at the call site rather than merging two different kinds of "must be installed").
         A custom `package` resolver is absent from this list only when `arch = null`:
         modules/arch.nix installs that derivation through system-manager because no pacman/AUR
-        package exists to name. When an entry has both `arch` and `package` (termpdf), Arch keeps
+        package exists to name. When an entry has both `arch` and `package`, Arch keeps
         the distro package named here and `package` is only the NixOS fallback.
       '';
     };
@@ -126,8 +126,8 @@ in
         found", taking the rest of the converge down with it. Wire them to the AUR side:
         `nixarch.packages.aur = config.nixsh.tools.aurPackages;`. An entry with `arch = null` and
         a custom `package` resolver is absent here because the Arch backend installs it itself;
-        an entry that has an AUR name as well as a NixOS-only fallback (termpdf) stays in this
-        list and is not installed twice.
+        an entry that has an AUR name as well as a NixOS-only fallback stays in this list and is
+        not installed twice.
       '';
     };
 

@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Arch backend — publishes pacman/AUR names and installs only an exceptional custom Nix package
 # when upstream has no Arch package. An entry may carry `package` as a NixOS fallback while still
-# naming an Arch package (termpdf); that entry stays entirely with the host reconciler here and is
-# not installed a second time from Nix.
+# naming an Arch package; that entry stays entirely with the host reconciler here and is not
+# installed a second time from Nix.
 #   nixarch.packages.pacman = config.nixsh.archPackages ++ config.nixsh.tools.archPackages;
 #   nixarch.packages.aur    = config.nixsh.tools.aurPackages;
 # Config comes from the home-manager backend, which runs on the same box.

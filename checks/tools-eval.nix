@@ -206,7 +206,7 @@ let
         "transcrypt"
       ];
 
-    "all three PDF readers resolve on both system planes without shadowing Arch's own packages" =
+    "tdf and pdf-cli resolve on both system planes; termpdf is Arch-only (AUR), carries no package resolver and is named in unavailableOnNixos instead of being installed on NixOS" =
       let
         t = lib.findFirst (entry: entry.arch == "termpdf-git") null full.selected;
       in
@@ -217,7 +217,9 @@ let
       && has full.aurPackages "termpdf-git"
       && t != null
       && t.nixpkgs == null
-      && builtins.isFunction (t.package or null);
+      && !(t ? package)
+      && !(has full.nixosPackages "termpdf-git")
+      && has full.unavailableOnNixos "termpdf-git";
 
     "terminal editors and GitHub tools resolve to their intended platform names" =
       has full.archPackages "neovim"
@@ -311,8 +313,11 @@ let
       in
       names fatData == names leanData && fatData.lean == false && leanData.lean == true;
 
-    "unavailableOnNixos surfaces exactly ONE deliberate nixpkgs = null entry -- man-db, and only because NixOS already installs it via documentation.man.enable, so naming the attribute would be a second copy. man-pages and wget name real attributes: nixsh is a base load for EVERY managed host, and documentation.man.enable adds man-db and nothing else, so a null there would have left NixOS hosts with no man-pages at all" =
-      lib.sort (a: b: a < b) full.unavailableOnNixos == [ "man-db" ];
+    "unavailableOnNixos surfaces exactly TWO nixpkgs = null entries -- man-db, deliberate, only because NixOS already installs it via documentation.man.enable, so naming the attribute would be a second copy (man-pages and wget name real attributes: nixsh is a base load for EVERY managed host, and documentation.man.enable adds man-db and nothing else, so a null there would have left NixOS hosts with no man-pages at all), and termpdf-git, which has no nixpkgs package and is Arch-only (AUR)" =
+      lib.sort (a: b: a < b) full.unavailableOnNixos == [
+        "man-db"
+        "termpdf-git"
+      ];
 
     "archPackages and aurPackages never share a name -- the pacman transaction footgun this split exists to avoid" =
       lib.intersectLists full.archPackages full.aurPackages == [ ];

@@ -57,8 +57,8 @@ let
   #
   # `resolveTool` handles the two function-valued catalogue fields documented in lib/tools.nix.
   # A custom `package` is the Nix-side implementation of an entry whose `nixpkgs` is null; Arch
-  # may still name its own distro package for the same entry (termpdf), which this backend never
-  # reads. `nixpkgsOverride` is the opt-in lean alternative to an ordinary mapped package. An entry that
+  # may still name its own distro package for the same entry, which this backend never reads.
+  # `nixpkgsOverride` is the opt-in lean alternative to an ordinary mapped package. An entry that
   # carries the latter installs THAT derivation instead of the
   # bare `pkgs.<nixpkgs>` lookup -- visidata, today, trimmed of nixpkgs' own 37 propagated optional
   # inputs (see that entry's own note) -- but ONLY when this host has opted in via `nixsh.tools.lean

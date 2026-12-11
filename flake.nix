@@ -36,20 +36,17 @@
       lib.toolsPolicy = ./modules/tools.nix;
       lib.toolsCatalogue = import ./lib/tools.nix { };
 
-      # Export the two source-backed exceptions in the catalogue. Crow is absent from both normal
-      # package sources; termpdf exists in the AUR but not nixpkgs, so this derivation is the NixOS
-      # half only. The modules still call these files with the consumer's own `pkgs`; these outputs
-      # make each package directly buildable and give checks a first-class target.
+      # Export the one source-backed exception in the catalogue. Crow is absent from both normal
+      # package sources. The modules still call this file with the consumer's own `pkgs`; this
+      # output makes the package directly buildable and gives checks a first-class target.
       packages = forAllSystems (
         system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
           crowCli = pkgs.callPackage ./packages/crow-cli.nix { };
-          termpdf = pkgs.callPackage ./packages/termpdf.nix { };
         in
         {
           crow-cli = crowCli;
-          inherit termpdf;
           default = crowCli;
         }
       );
@@ -87,7 +84,6 @@
           inherit nixpkgs system;
           pkgs = nixpkgs.legacyPackages.${system};
         };
-        termpdf = self.packages.${system}.termpdf;
       });
 
       formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixfmt-rfc-style);

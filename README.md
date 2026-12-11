@@ -22,7 +22,6 @@ one concern of a NixOS fleet. This repository owns shells and terminal-native to
 | `lib.toolsPolicy` | path to `modules/tools.nix` (tool policy only) |
 | `lib.toolsCatalogue` | the tool catalogue from `lib/tools.nix` |
 | `packages.<system>.crow-cli` | Crow CI CLI derivation |
-| `packages.<system>.termpdf` | termpdf derivation |
 | `packages.<system>.default` | `crow-cli` |
 | `checks.<system>.*` | the checks listed below |
 | `formatter.<system>` | `nixfmt-rfc-style` |
@@ -196,7 +195,7 @@ keys, and the default is `[]`.
 | `nixsh.tools.system` | `btop`, `bottom`, `s-tui`, `isd`, `lazydocker`, `lsof`, `hwinfo`, `wev` | System and process monitors. |
 | `nixsh.tools.network` | `bind`, `bandwhich`, `ethtool`, `trippy`, `gping`, `inetutils`, `nmap`, `tcpdump`, `termscp`, `curl`, `wget`, `rsync` | Network diagnostics and transfer tools. |
 | `nixsh.tools.data` | `jq`, `yq`, `jless`, `visidata` | JSON/YAML/CSV tools. |
-| `nixsh.tools.media` | `ffmpeg`, `mpv`, `yt-dlp`, `chafa`, `timg`, `tdf`, `pdf-cli`, `termpdf`, `cmus`, `exiftool`, `mediainfo`, `imagemagick` | Terminal-native media tools. |
+| `nixsh.tools.media` | `ffmpeg`, `mpv`, `yt-dlp`, `chafa`, `timg`, `tdf`, `pdf-cli`, `termpdf`, `cmus`, `exiftool`, `mediainfo`, `imagemagick` | Terminal-native media tools. `termpdf` is Arch-only (AUR `termpdf-git`): the NixOS backend does not install it and lists it in `unavailableOnNixos`. |
 | `nixsh.tools.archive` | `p7zip`, `unzip`, `zip`, `unar`, `cabextract` | Archive extraction and packing. |
 | `nixsh.tools.integrity` | `mp3val`, `flac`, `shntool`, `hashdeep`, `rhash`, `par2cmdline` | Content-integrity tools. |
 | `nixsh.tools.comms` | `aerc`, `gomuks`, `newsboat` | Terminal communication clients. |
@@ -293,7 +292,7 @@ Using the CachyOS underlay preset with one per-host refinement:
 
 ## Checks and tests
 
-`checks.<system>` contains seven outputs:
+`checks.<system>` contains six outputs:
 
 | Check | Kind | What it verifies |
 |---|---|---|
@@ -303,7 +302,6 @@ Using the CachyOS underlay preset with one per-host refinement:
 | `desktop-entry` | build | Evaluates a real NixOS system with `neovim`, `zellij` and `helix` selected, then reads the installed `.desktop` files: neovim's corrected entry, zellij's added entry, and helix left untouched. |
 | `crow-cli` | build | Runs the Crow CLI with a fixture workflow and checks its version and `lint --strict` result. |
 | `crow-cli-backends` | evaluation | Evaluates the Arch and NixOS backends with Crow selected and asserts that each installs the custom `crow-cli` derivation, with no pacman/AUR name. |
-| `termpdf` | build | The `packages.<system>.termpdf` derivation; building it runs its `installCheck` for the three installed binaries. |
 
 The evaluation checks return `pkgs.emptyFile` on success and throw with the failed
 assertion names on failure.
@@ -348,8 +346,7 @@ manual dispatch, and the `heavy` job selects `all-systems` on manual dispatch on
 | `modules/nixos.nix` | NixOS backend. |
 | `modules/arch.nix` | Foreign-distro / system-manager backend. |
 | `packages/crow-cli.nix` | Crow CI CLI derivation. |
-| `packages/termpdf.nix` | termpdf derivation. |
-| `checks/` | The seven `checks.<system>` outputs. |
+| `checks/` | The six `checks.<system>` outputs. |
 | `experiments/` | Manually run rendering and verification scripts described above. |
 | `studies/` | Write-ups of findings that changed the catalogue or the underlay. |
 | `site/`, `wrangler.toml` | Static project site served as Cloudflare Worker assets. |
